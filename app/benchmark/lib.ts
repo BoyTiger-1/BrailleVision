@@ -16,10 +16,11 @@ export const ANGELINA = path.join(DATA, 'angelina/repo');
 const require = createRequire(import.meta.url);
 
 export async function loadNet(file = path.join(ROOT, 'app/public/model/cellnet.onnx')): Promise<RunNet> {
-  const s = await ort.InferenceSession.create(file, { intraOpNumThreads: 2, interOpNumThreads: 1 });
+  const s = await ort.InferenceSession.create(file, { intraOpNumThreads: 2, interOpNumThreads: 1, enableCpuMemArena: false, enableMemPattern: false });
   return async (page, h, w) => { if (process.env.NEG) page = page.map((v) => -v); return (await s.run({ page: new ort.Tensor('float32', page, [1, 1, h, w]) })).cells.data as Float32Array; };
 }
 export async function loadGray(file: string): Promise<Gray> {
+  sharp.cache(false); sharp.concurrency(1);
   const { data, info } = await sharp(file).rotate().ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   return toGray(data, info.width, info.height);
 }

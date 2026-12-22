@@ -64,6 +64,12 @@ export function translate(lines: Line[], louis: Louis, code: Code, words?: Words
     return { words: out };
   }).filter((p) => p.words.length);
 }
+/** Typed or copied braille characters, as lines the translator takes. */
+export const asLines = (b: string): Line[] => b.split('\n').map((row, y) => {
+  const cells: PlacedCell[] = []; let gap = 0;
+  [...row].forEach((ch, x) => { const dots = ch.charCodeAt(0) - 0x2800; if (dots <= 0 || dots > 63) { gap++; return; } cells.push({ x: x * 10, y: y * 20, u: [4, 0], v: [0, 4], p: [0, 1, 2, 3, 4, 5].map((k) => dots >> k & 1), score: 1, dots, conf: 1, gap }); gap = 0; });
+  return { cells, breakBefore: y > 0, column: 0 };
+});
 export const plain = (p: Paragraph[]) => p.map((q) => q.words.map((w) => w.text).join(' ')).join('\n');
 
 // ---------------------------------------------------------------- photo -> cells

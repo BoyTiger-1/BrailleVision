@@ -50,6 +50,7 @@ export function PageView({ id, start }: { id: string; start: number }) {
   const risky = RISKY.test(text), side = page.read.side, seen = spoken ?? sel;
 
   return <div class="reader">
+    <h1 class="sr">{doc.title}</h1>
     <section class="shot" aria-label="Photo">
       <Photo page={page} words={words} active={seen} onPick={(i) => open(i)} />
       {turning && <p class="over-photo" role="status">{turning}</p>}

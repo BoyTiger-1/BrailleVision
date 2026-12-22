@@ -26,8 +26,10 @@ export function Home() {
 
     const fit = () => {
       const r = cv.getBoundingClientRect(); W = r.width; H = r.height; sheet.resize(W, H);
-      const narrow = W < 760, n = narrow ? 8 : 14;
-      const pitch = narrow ? (W - 28) / (n * CELL_W) : Math.min((W - 48) / (n * CELL_W), H * 0.0445);
+      const narrow = W < 760, tall = H * 0.0445;
+      // On a wide, low window the dots are sized by its height, so the sheet gets more cells to still run off the right edge.
+      const n = narrow ? 8 : Math.max(14, Math.ceil((W - 28) / (tall * CELL_W)));
+      const pitch = narrow ? (W - 28) / (n * CELL_W) : Math.min((W - 48) / (14 * CELL_W), tall);
       if (n !== cols) { cols = n; const f = place(FRONT, n), b = place(BACK, n), rows = Math.max(f.rows, b.rows); placed = f.words; sheet.setText(place(FRONT, n, rows), place(BACK, n, rows)); }
       const [pw, ph] = sheet.size, bandH = band.current!.offsetHeight, room = H - bandH;
       heroRows = Math.max(1, Math.floor((room - (narrow ? 100 : 64)) / (ROW_H * pitch) + 0.25));

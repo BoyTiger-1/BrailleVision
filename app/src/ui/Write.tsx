@@ -25,7 +25,7 @@ export function Write({ reply }: { reply: string }) {
   const rows = useMemo(() => raw.flatMap((l) => (l ? wrapBraille(l, width) : [''])), [raw, width]);
   const show = slate ? rows.map((r) => [...r.padEnd(width, '\u2800')].reverse().map((c) => String.fromCharCode(0x2800 + mirrorDots(c.charCodeAt(0) - 0x2800))).join('')) : rows;
   const cells = rows.reduce((a, r) => a + [...r].filter((c) => c !== '\u2800').length, 0), odd = [...rows.join('')].some((c) => c.charCodeAt(0) < 0x2800 || c.charCodeAt(0) > 0x283f);
-  const W = width * MM.cell, H = Math.max(1, rows.length) * MM.line, same = back.replace(/\s+/g, ' ').trim() === text.replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+  const W = width * MM.cell, H = Math.max(1, rows.length) * MM.line, flat = (t: string) => t.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, ' ').trim(), same = flat(back) === flat(text);
   return <div class="write">
     <div class="pagehead"><h1>Write back</h1>{to && <p>In reply to {to}</p>}</div>
     <div class="desk">

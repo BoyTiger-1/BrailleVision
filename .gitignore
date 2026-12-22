@@ -32,3 +32,4 @@ samples/*_debug.jpg
 # Keep trained model and dataset in repo
 !models/
 !models/*.pkl
+test-results/

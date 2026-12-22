@@ -15,7 +15,7 @@ const route = () => location.hash.replace(/^#/, '') || '/';
 
 export function App() {
   const [path, set] = useState(route); const main = useRef<HTMLElement>(null), first = useRef(true);
-  useEffect(() => { const f = () => { if (location.hash === '#main') return; set(route()); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
+  useEffect(() => { const f = () => { if (location.hash === '#main') return; set(route()); }; addEventListener('hashchange', f); f(); return () => removeEventListener('hashchange', f); }, []);
   const section = path.split('?')[0].split('/')[1] ?? '';
   // Move focus to the new view, so keyboard and screen reader users start at its top.
   useEffect(() => { if (first.current) { first.current = false; return; } window.scrollTo(0, 0); main.current?.focus({ preventScroll: true }); }, [path]);

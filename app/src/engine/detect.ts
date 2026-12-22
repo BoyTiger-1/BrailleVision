@@ -28,7 +28,20 @@ export async function detectAt(run: RunNet, g: Gray, scale: number, thr = 0.3): 
   const W = Math.ceil(s.w / 16) * 16, H = Math.ceil(s.h / 16) * 16;
   const norm = localNorm(s), page = new Float32Array(W * H);
   for (let y = 0; y < s.h; y++) page.set(norm.subarray(y * s.w, (y + 1) * s.w), y * W);
-  return decode(await run(page, H, W), H / 4, W / 4, sx, sy, thr);
+  return decode(await inBands(run, page, H, W), H / 4, W / 4, sx, sy, thr);
+}
+
+/** A big page goes through the network in overlapping strips, so an older phone does not run out of memory. */
+const BAND = 640, LAP = 160;
+async function inBands(run: RunNet, page: Float32Array, H: number, W: number): Promise<Float32Array> {
+  if (H <= BAND + 2 * LAP) return run(page, H, W);
+  const w = W / 4, h = H / 4, out = new Float32Array(13 * h * w);
+  for (let y = 0; y < H; y += BAND) {
+    const a = Math.max(0, y - LAP), b = Math.min(H, y + BAND + LAP), part = await run(page.slice(a * W, b * W), b - a, W);
+    const n = (b - a) / 4, from = (y - a) / 4, rows = Math.min(BAND, H - y) / 4;
+    for (let k = 0; k < 13; k++) out.set(part.subarray((k * n + from) * w, (k * n + from + rows) * w), (k * h + y / 4) * w);
+  }
+  return out;
 }
 
 function decode(o: Float32Array, h: number, w: number, sx: number, sy: number, thr: number): Cell[] {

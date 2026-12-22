@@ -6,7 +6,7 @@ import { cellWidth, detectAt, median } from './detect';
 import { toGray } from './image';
 import type { Louis } from './language';
 import { Words } from './language';
-import { needsCheck, readPage, suggest, translate, type ReadOptions, type Word } from './reader';
+import { asLines, needsCheck, plain, readPage, suggest, translate, type ReadOptions, type Word } from './reader';
 import type { Code } from './language';
 import type { Line } from './types';
 
@@ -49,7 +49,7 @@ const api = {
   },
   async suggest(word: Word, lines: Line[], code: Code) { const [l, w] = await Promise.all([getLouis(), getWords()]); return suggest(word, lines, l, code, w); },
   async toBraille(text: string, code: Code) { return (await getLouis()).toBraille(text, code); },
-  async toEnglish(cells: string, code: Code) { return (await getLouis()).toEnglish(cells, code); },
+  async toEnglish(cells: string, code: Code) { const [l, w] = await Promise.all([getLouis(), getWords()]); return { text: plain(translate(asLines(cells), l, code, w)) }; },
   async version() { return (await getLouis()).version; },
   /** A quick look at a camera frame, to coach the person holding the phone. */
   async glance(p: Pixels): Promise<Glance> {
