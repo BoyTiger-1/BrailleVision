@@ -3,7 +3,7 @@ import type { PageRead } from './engine/reader';
 import type { Code } from './engine/language';
 
 export interface SavedPage { id: string; photo: Blob; w: number; h: number; read: PageRead }
-export interface Doc { id: string; title: string; created: number; updated: number; code: Code; pages: SavedPage[]; preview: string; sample?: string }
+export interface Doc { id: string; title: string; created: number; updated: number; code: Code; pages: SavedPage[]; preview: string; sample?: string; /** what a hand-made card was meant to say, as rows of braille */ check?: string[] }
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const K = 'doc:';

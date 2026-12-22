@@ -77,7 +77,7 @@ function invert(m: number[]): number[] {
 }
 
 export class Sheet {
-  private gl: WebGL2RenderingContext; private u: Record<string, WebGLUniformLocation | null> = {}; private w = 0; private h = 0; private dpr = 1;
+  private gl: WebGL2RenderingContext; private u: Record<string, WebGLUniformLocation | null> = {}; private w = 0; private h = 0; private dpr = 1; private tex: (WebGLTexture | null)[] = [null, null];
   size: [number, number] = [1, 1]; private grid: [number, number] = [1, 1];
   constructor(private canvas: HTMLCanvasElement) {
     const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
@@ -92,12 +92,14 @@ export class Sheet {
   setText(front: SheetText, rear: SheetText) {
     const gl = this.gl; this.grid = [front.cols, front.rows]; this.size = [front.cols * CELL_W + 2 * PAD, front.rows * ROW_H + TOP + PAD - 1];
     [front, rear].forEach((t, i) => {
-      gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.deleteTexture(this.tex[i]); this.tex[i] = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.tex[i]); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8UI, t.cols, t.rows, 0, gl.RED_INTEGER, gl.UNSIGNED_BYTE, t.cells);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     });
     gl.uniform1i(this.u.front, 0); gl.uniform1i(this.u.rear, 1);
   }
+  /** Browsers allow only a few live WebGL canvases, so give this one back. */
+  free() { this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
   resize(w: number, h: number) {
     this.w = w; this.h = h; this.dpr = Math.min(2, window.devicePixelRatio || 1);
     this.canvas.width = Math.round(w * this.dpr); this.canvas.height = Math.round(h * this.dpr); this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -112,7 +114,7 @@ export class Sheet {
     return [a[0], b[0], o[0], a[1], b[1], o[1], a[2], b[2], o[2]];
   }
   toScreen(m: number[], x: number, y: number): [number, number] { const w = m[6] * x + m[7] * y + m[8]; return [(m[0] * x + m[1] * y + m[2]) / w, (m[3] * x + m[4] * y + m[5]) / w]; }
-  toPage(m: number[], x: number, y: number) { return this.toScreen(invert(m), x, y); }
+  toPage(m: number[], x: number, y: number): [number, number] { return this.toScreen(invert(m), x, y); }
   draw(pose: Pose, look: Look) {
     const gl = this.gl, u = this.u, m = this.matrix(pose), i = invert(m), s = i[6] * pose.x + i[7] * pose.y + i[8] < 0 ? -1 : 1;
     gl.uniformMatrix3fv(u.H, true, i.map((v) => v * s)); gl.uniform2f(u.res, this.w, this.h); gl.uniform2f(u.size, ...this.size); gl.uniform2f(u.grid, ...this.grid);

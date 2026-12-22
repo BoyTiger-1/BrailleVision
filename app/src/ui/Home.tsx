@@ -99,9 +99,9 @@ export function Home() {
     </section>
 
     <section class="ways" aria-label="What you can do">
-      <A to="/read"><strong>Read a page</strong><span>Homework, a birthday card, a letter from school. Doubtful words are marked so you can fix them against the photo.</span></A>
-      <A to="/write"><strong>Write back</strong><span>Type a reply and get correct braille: to emboss, to print at true size, or to punch by hand on a slate.</span></A>
-      <A to="/library"><strong>Keep it</strong><span>Pages are saved on this device. Search them, hear them, print them, or share the text.</span></A>
+      <A to="/read"><strong>Read a page</strong><span>Homework, a birthday card, a letter from school. Doubtful words are marked so you can check them against the photo.</span></A>
+      <A to="/write"><strong>Write back</strong><span>Type a reply and see it in braille. Then make it by hand: the app walks you through every hole, and checks the finished card from a photo.</span></A>
+      <A to="/learn"><strong>Learn from it</strong><span>Practise on a page someone wrote to you. It lights up word by word as you learn to read it yourself.</span></A>
     </section>
     <footer class="foot"><p>Do not use BrailleVision for medicine, allergy, chemical or safety labels. One wrong dot can change a number. Ask a braille reader or the pharmacist.</p>
       <p>Free and open source, MIT licence. Translation by liblouis. <a href="https://github.com/BoyTiger-1/BrailleVision">Source code</a></p></footer>

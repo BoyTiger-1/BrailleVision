@@ -4,11 +4,13 @@ import type { TextWord } from '../engine/worker';
 import type { Line } from '../engine/types';
 import { accept } from '../engine/edit';
 import { download, fileName, share, toBrf } from '../exports';
+import { pack } from '../link';
 import { openPhoto, pixels } from '../photo';
 import { Speaker } from '../speech';
 import { loadDoc, saveDoc, type Doc } from '../store';
 import { A, count, say, useTitle } from './kit';
 import { Photo } from './Photo';
+import { Follow } from './Follow';
 import { Inspector } from './Inspector';
 
 const RISKY = /\b(\d+\s?(mg|ml|mcg|milligrams?|tablets?|pills?|capsules?)|dos(e|age)|tablets?|prescription|allerg\w+|poison\w*|warning|hazard\w*|take \w+ (daily|twice))\b/i;
@@ -45,6 +47,8 @@ export function PageView({ id, start }: { id: string; start: number }) {
   const close = () => { setSel(null); requestAnimationFrame(() => (opener.current?.isConnected ? opener.current : document.getElementById('text'))?.focus()); };
   const nextCheck = (from: number) => checks.find((i) => i > from) ?? checks[0];
   const brf = () => download(fileName(doc.title) + '.brf', toBrf(doc.pages.map((p) => p.read.lines.map(uni).join('\n')).join('\n\f')));
+  const printAs = (mode: string) => { document.body.dataset.print = mode; print(); };
+  const sendLink = async () => { const url = location.href.split('#')[0] + '#/s/' + await pack({ t: doc.title, c: doc.code, b: page.read.lines.map(uni) }); try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: doc.title, url }); else { await navigator.clipboard.writeText(url); say('Link copied. Anyone who has it can read this page.'); } } catch { /* closed the share sheet */ } };
   const saveText = () => download(fileName(doc.title) + '.txt', text);
   let n = -1;
   const risky = RISKY.test(text), side = page.read.side, seen = spoken ?? sel;
@@ -82,12 +86,15 @@ export function PageView({ id, start }: { id: string; start: number }) {
         <button class="btn" onClick={() => navigator.clipboard.writeText(text).then(() => say('Text copied'), () => say('Copying is not allowed here'))}>Copy</button>
         {undo.current.length > 0 && <button class="btn" onClick={undoLast}>Undo</button>}
         <details class="more"><summary class="btn">More</summary><div>
-          <button class="link" onClick={saveText}>Save as text</button><button class="link" onClick={brf}>Save as braille file (.brf)</button><button class="link" onClick={() => print()}>Print, or save as PDF</button>
-          <button class="link" onClick={() => words.length && open(sel ?? 0)}>Go through every word</button><A to={`/read?into=${doc.id}`}>Add another page</A><A to={`/write?reply=${doc.id}`}>Write back</A></div></details>
+          <button class="link" onClick={saveText}>Save as text</button><button class="link" onClick={brf}>Save as braille file (.brf)</button><button class="link" onClick={() => printAs('')}>Print the text</button>
+          <button class="link" onClick={() => words.length && open(sel ?? 0)}>Go through every word</button><A to={`/read?into=${doc.id}`}>Add another page</A></div></details>
       </div>
+      {words.length > 0 && <nav class="nextup" aria-label="What next"><A to={`/write?reply=${doc.id}`}><strong>Write back</strong><span>Your answer, in braille</span></A><A to={`/learn/${doc.id}`}><strong>Learn to read it yourself</strong><span>A minute a day, from this page</span></A>
+        <button onClick={() => printAs('follow')}><strong>Print it to follow along</strong><span>English under every braille line</span></button><button onClick={sendLink}><strong>Send it to someone</strong><span>A link that holds the whole page, without the photo</span></button></nav>}
       <label class="code"><span>Read as</span><select value={String(doc.code)} onChange={(e) => { const v = e.currentTarget.value; store({ ...doc, code: v === 'us' ? 'us' : (Number(v) as 1 | 2) }); }}>
         <option value="2">Unified English Braille</option><option value="1">Unified English, uncontracted only</option><option value="us">American braille, before 2016</option></select></label>
     </section>
+    <Follow lines={page.read.lines} words={words} title={doc.title} />
     {sel !== null && words[sel] && <Inspector key={`${pi}`} page={page} code={doc.code} words={words} at={sel} checks={checks} onMove={setSel} onClose={close}
       onEdit={edit} onAccept={(w) => { const at = sel; edit(accept(page.read.lines, w), 'Marked as right'); const nx = checks.filter((i) => i !== at); if (nx.length) setSel(nx.find((i) => i > at) ?? nx[0]); else close(); }} next={() => { const i = nextCheck(sel); if (i !== undefined) setSel(i); }} />}
   </div>;

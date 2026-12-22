@@ -1,5 +1,6 @@
 import { useTitle } from './kit';
 import { Photos } from './Photos';
+import { Gallery } from './Gallery';
 import { WordField } from './WordField';
 import r from '../results.json';
 
@@ -9,8 +10,8 @@ const { old, all, locked, dev, books, handwritten: hand, flags, sides } = r;
 export function Accuracy() {
   useTitle('Accuracy');
   const row = (name: string, s: typeof all, hi = false) => <tr class={hi ? 'hi' : ''}><th scope="row">{name}</th><td class="n">{pc(s.wordsRight, s.words)}</td><td class="n">{(100 * s.f1).toFixed(1)}%</td></tr>;
-  return <div class="about"><div class="pagehead"><h1>How well it reads</h1></div>
-    <div class="fieldwrap"><WordField old={old.wordsRight} now={all.wordsRight} total={all.words} /></div>
+  return <div class="about"><div class="lead"><Gallery /><div class="claim"><h1>{pc(locked.wordsRight, locked.words, 0)} of words right, on photos it was never tuned on.</h1><p>The version from May got none. Here are six of the {r.photos} test photos, good ones and bad ones. Black cells are right, yellow ones are wrong.</p><p class="fine">Photos: Angelina Braille Images Dataset, CC BY 4.0. Most are Russian braille.</p></div></div>
+    <div class="fieldwrap"><h2>All {n(all.words)} words, one dot each</h2><WordField old={old.wordsRight} now={all.wordsRight} total={all.words} /></div>
 
     <article><h2>The same {r.photos} photos, before and after</h2><div>
       <p>These are phone photos that people sent to a public braille reading service: school books, handwritten work, some of it dim, tilted or lit by a flash. They hold {n(all.cells)} cells and {n(all.words)} words. The reader never trained on them.</p>
