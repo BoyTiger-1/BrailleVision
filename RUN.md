@@ -49,4 +49,4 @@ npx tsx benchmark/results.ts                # updates the Accuracy page (also ne
 
 `benchmark/old_version.py` runs the May code on the same photos and writes `old_reads.json`. It needs Python with OpenCV and scikit-learn. `research/recheck_99_percent.py` repeats the check of the old 99% figure.
 
-Two-sided scans: clone https://github.com/yeluo1994/DSBI into `$BV_DATA/dsbi/repo`, then `npx tsx benchmark/two_sides.ts 6 3`.
+Two-sided scans: clone https://github.com/yeluo1994/DSBI into `$BV_DATA/dsbi/repo`, then `npx tsx benchmark/two_sides.ts 6 1`.

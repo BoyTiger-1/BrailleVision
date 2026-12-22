@@ -1,5 +1,5 @@
 // Collects the benchmark outputs into src/results.json, which the start page and the Accuracy page read.
-// Run new.ts first for: uploaded test dev, uploaded test locked, books val, handwritten val. And two_sides.ts 6 3.
+// Run new.ts first for: uploaded test dev, uploaded test locked, books val, handwritten val. And two_sides.ts 6 1.
 //   npx tsx benchmark/results.ts
 import fs from 'node:fs';
 import path from 'node:path';

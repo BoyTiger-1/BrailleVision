@@ -75,7 +75,7 @@ export const plain = (p: Paragraph[]) => p.map((q) => q.words.map((w) => w.text)
 // ---------------------------------------------------------------- photo -> cells
 
 /** Average certainty below which a page counts as badly lit. Chosen on the development photos. */
-const SHAKY = 0.86;
+const SHAKY = 0.8;
 interface Look { view: View; neg: boolean }
 /** A dent lit from below has the same shading as a bump lit from above, so a negative stands in for low light. */
 const negate = (run: RunNet): RunNet => (p, h, w) => run(p.map((v) => -v), h, w);
@@ -124,16 +124,21 @@ export async function readPage(photo: Gray, t: Tools, opt: ReadOptions = {}): Pr
       say('Checking which way up it is', 0.35 + 0.1 * seen.length / 2);
       if (judged.english > 0.6 && judged.n >= 12) break;
     }
+    const byLanguage = best;
+    if (judged.english >= 0.5 && best !== first) {
+      // A small patch can look like English by luck. Believe it only if the whole page agrees.
+      cells = await look(t, photo, best, scale); judged = englishness(t, cells);
+    }
     if (judged.english < 0.5) {
       // Text that is not English cannot vouch for a view. The other side of the sheet can look like a full page of its
       // own, so assume light from above unless the front is shaky that way and clearly better the other way.
       const a = englishness(t, await look(t, patch, start(false, false), scale)), b = englishness(t, await look(t, patch, start(false, true), scale));
-      const below = a.mean < SHAKY && b.mean > a.mean + 0.02 && b.sum > a.sum * 1.1;
+      const below = a.mean < SHAKY && b.mean > a.mean + 0.02 && b.sum > a.sum * 1.25;
       // Nothing at all on the front, and someone asked for the back: the dents are the back.
       const blank = a.sum < b.sum * 0.15;
       best = side === 'back' ? start(true, !below || blank) : start(false, below);
     }
-    if (best !== first) cells = await look(t, photo, best, scale);
+    if (best !== byLanguage || best === first || judged.english < 0.5) cells = await look(t, photo, best, scale);
   }
   say('Reading', 0.8);
   // Cells drawn at the wrong size (specks, print, the table) do not belong to the text.
@@ -157,7 +162,7 @@ function advise(g: Gray, cells: Cell[], l: Look, scale: number, english: number)
   if (m < 55) out.push({ id: 'dark', text: 'The photo is dark. A lamp to one side of the page makes the dots stand out.' });
   const shaky = cells.filter((c) => c.p.some((p) => p > 0.1 && p < 0.9)).length / Math.max(1, cells.length);
   if (cells.length > 10 && shaky > 0.2) out.push({ id: 'blur', text: 'Many dots are hard to make out. Hold the phone still, tap to focus, and light the page from one side.' });
-  if (cells.length >= 8 && english < 0.35) out.push({ id: 'not-english', text: 'These cells do not add up to English words. The page may be maths, music or another language, or it may be the back of the sheet.' });
+  if (cells.length >= 8 && english < 0.2) out.push({ id: 'not-english', text: 'These cells do not add up to English words. The page may be maths, music or another language, or it may be the back of the sheet.' });
   return out;
 }
 

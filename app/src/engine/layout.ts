@@ -76,6 +76,8 @@ export function groupLines(cells: Cell[]): Chain[] {
         if (da < 1.4) continue;
         const db = s.b - e.b, m = (endSlope(chains[i], true) + endSlope(chains[j], false)) / 2;
         const d = Math.abs(db - m * da) + da * 0.004;
+        // A long join may not run across a line that is already there.
+        if (d < best.d && da > 12 && chains.some((ch, k) => k !== i && k !== j && ch.some((c) => { const p = at(c), t = (p.a - e.a) / da; return t > 0 && t < 1 && Math.abs(p.b - e.b - t * db) < 1.6; }))) continue;
         if (d < best.d) best = { i, j, d };
       }
       if (best.i >= 0) { chains[best.i] = chains[best.i].concat(chains[best.j]); chains.splice(best.j, 1); merged = true; }
