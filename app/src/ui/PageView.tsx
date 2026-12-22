@@ -47,7 +47,7 @@ export function PageView({ id, start }: { id: string; start: number }) {
   const close = () => { setSel(null); requestAnimationFrame(() => (opener.current?.isConnected ? opener.current : document.getElementById('text'))?.focus()); };
   const nextCheck = (from: number) => checks.find((i) => i > from) ?? checks[0];
   const brf = () => download(fileName(doc.title) + '.brf', toBrf(doc.pages.map((p) => p.read.lines.map(uni).join('\n')).join('\n\f')));
-  const printAs = (mode: string) => { document.body.dataset.print = mode; print(); };
+  const printAs = (mode: string) => { document.body.dataset.print = mode; addEventListener('afterprint', () => { delete document.body.dataset.print; }, { once: true }); print(); };
   const sendLink = async () => { const url = location.href.split('#')[0] + '#/s/' + await pack({ t: doc.title, c: doc.code, b: page.read.lines.map(uni) }); try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: doc.title, url }); else { await navigator.clipboard.writeText(url); say('Link copied. Anyone who has it can read this page.'); } } catch { /* closed the share sheet */ } };
   const saveText = () => download(fileName(doc.title) + '.txt', text);
   let n = -1;
