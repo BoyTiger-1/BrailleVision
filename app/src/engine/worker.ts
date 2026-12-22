@@ -1,5 +1,7 @@
 /// <reference lib="webworker" />
 import * as ort from 'onnxruntime-web/wasm';
+import glue from 'onnxruntime-web/ort-wasm-simd-threaded.mjs?url';
+import wasm from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import { cellWidth, detectAt, median } from './detect';
 import { toGray } from './image';
 import type { Louis } from './language';
@@ -24,7 +26,7 @@ const getLouis = () => louis ??= once((async () => {
 })(), () => { louis = null; });
 const getWords = () => words ??= once(get('words.json').then((r) => r.json()).then((w) => new Words(w)), () => { words = null; });
 const getNet = () => net ??= once((async () => {
-  ort.env.wasm.wasmPaths = { mjs: base + 'ort/ort-wasm-simd-threaded.mjs', wasm: base + 'ort/ort-wasm-simd-threaded.wasm' };
+  ort.env.wasm.wasmPaths = { mjs: new URL(glue, import.meta.url).href, wasm: new URL(wasm, import.meta.url).href };
   ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) >> 1)) : 1;
   return ort.InferenceSession.create(new Uint8Array(await get('model/cellnet.onnx').then((r) => r.arrayBuffer()) as ArrayBuffer), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
 })(), () => { net = null; });

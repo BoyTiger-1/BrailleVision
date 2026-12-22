@@ -6,5 +6,5 @@ self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => 
 const isolate = (r) => { if (!r || r.status === 0 || r.type === 'opaque') return r; const h = new Headers(r.headers); h.set('Cross-Origin-Opener-Policy', 'same-origin'); h.set('Cross-Origin-Embedder-Policy', 'require-corp'); h.set('Cross-Origin-Resource-Policy', 'same-origin'); return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h }); };
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith(caches.open(VERSION).then(async (c) => { const hit = await c.match(e.request.mode === 'navigate' ? './index.html' : e.request, { ignoreSearch: true }); return isolate(hit ?? await fetch(e.request)); }));
+  e.respondWith(caches.open(VERSION).then(async (c) => { const hit = await c.match(e.request.mode === 'navigate' ? './index.html' : e.request, { ignoreSearch: true, ignoreVary: true }); return isolate(hit ?? await fetch(e.request)); }));
 });
