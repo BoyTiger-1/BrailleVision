@@ -74,6 +74,8 @@ export const plain = (p: Paragraph[]) => p.map((q) => q.words.map((w) => w.text)
 
 // ---------------------------------------------------------------- photo -> cells
 
+/** Average certainty below which a page counts as badly lit. Chosen on the development photos. */
+const SHAKY = 0.86;
 interface Look { view: View; neg: boolean }
 /** A dent lit from below has the same shading as a bump lit from above, so a negative stands in for low light. */
 const negate = (run: RunNet): RunNet => (p, h, w) => run(p.map((v) => -v), h, w);
@@ -85,7 +87,7 @@ function englishness(t: Tools, cells: Cell[]) {
   const sure = cells.filter((c) => c.score > 0.4), read = translate(layout(sure), t.louis, 2).flatMap((p) => p.words);
   return { n: sure.length, english: englishShare(read, t.words), sum: cells.reduce((a, c) => a + confidence(c), 0), mean: cells.reduce((a, c) => a + confidence(c), 0) / Math.max(1, cells.length) };
 }
-const looks = (side: Side, turns: View['turns'][]): Look[] => turns.flatMap((r) => [false, true].map((neg) => ({ view: { turns: r, mirror: side === 'back', lowLight: neg }, neg })));
+const looks = (side: Side, turns: View['turns'][]): Look[] => turns.flatMap((r) => [false, true].map((neg) => ({ view: { turns: r, mirror: side === 'back', lowLight: neg !== (side === 'back') }, neg })));
 
 /** The busiest square of text, big enough to judge a view by without reading the whole page again. */
 function sample(g: Gray, cells: Cell[], scale: number): Gray {
@@ -104,27 +106,33 @@ export async function readPage(photo: Gray, t: Tools, opt: ReadOptions = {}): Pr
   if (scale === null) return { view: { turns: 0, mirror: side === 'back', lowLight: false }, side, lines: [], english: 0, hints: [{ id: 'few', text: 'No braille found. Fill the frame with the page, and let light fall across it from the top or side.' }] };
 
   say('Checking which way up it is', 0.35);
-  const first: Look = { view: { turns: opt.turns ?? 0, mirror: side === 'back', lowLight: false }, neg: false };
+  // From the front, the back's bumps are dents, so the back starts from the negative.
+  const start = (mirror: boolean, neg: boolean): Look => ({ view: { turns: opt.turns ?? 0, mirror, lowLight: neg !== mirror }, neg });
+  const first = start(side === 'back', side === 'back');
   let cells = await look(t, photo, first, scale), best = first, judged = englishness(t, cells);
   if (judged.english < 0.75 || cells.length < 12) {
     // Not obviously English: the light may come from below, or the page may be upside down or sideways.
     const base = await detectAt(t.run, photo, scale), patch = sample(photo, base, scale);
     const order: Look[][] = opt.turns !== undefined ? [looks(side, [opt.turns])] : [looks(side, [0]), looks(side, [2]), looks(side, [1, 3])];
-    let top = -1, plain: ReturnType<typeof englishness> | null = null, unread: Look = first; const seen: number[] = [];
+    let top = -1; const seen: number[] = [];
     for (const group of order) {
       for (const l of group) {
         const e = englishness(t, await look(t, patch, l, scale)); seen.push(e.n);
         const s = e.english * Math.sqrt(Math.min(e.n, 60));
         if (s > top) { top = s; best = l; judged = e; }
-        if (l.view.turns !== (opt.turns ?? 0)) continue;
-        // Text that is not English cannot vouch for a view. Dents from the back can look like a full page of their own,
-        // so take the low-light reading only when the ordinary one is shaky and this one is clearly better.
-        if (!l.neg) { plain = e; unread = l; } else if (plain && plain.mean < 0.9 && e.mean > plain.mean && e.sum > plain.sum * 1.1) unread = l;
       }
       say('Checking which way up it is', 0.35 + 0.1 * seen.length / 2);
       if (judged.english > 0.6 && judged.n >= 12) break;
     }
-    if (judged.english < 0.35) best = unread;
+    if (judged.english < 0.5) {
+      // Text that is not English cannot vouch for a view. The other side of the sheet can look like a full page of its
+      // own, so assume light from above unless the front is shaky that way and clearly better the other way.
+      const a = englishness(t, await look(t, patch, start(false, false), scale)), b = englishness(t, await look(t, patch, start(false, true), scale));
+      const below = a.mean < SHAKY && b.mean > a.mean + 0.02 && b.sum > a.sum * 1.1;
+      // Nothing at all on the front, and someone asked for the back: the dents are the back.
+      const blank = a.sum < b.sum * 0.15;
+      best = side === 'back' ? start(true, !below || blank) : start(false, below);
+    }
     if (best !== first) cells = await look(t, photo, best, scale);
   }
   say('Reading', 0.8);
@@ -136,7 +144,7 @@ export async function readPage(photo: Gray, t: Tools, opt: ReadOptions = {}): Pr
   const back = ([x, y]: [number, number], vec: boolean) => unorient(x, y, best.view.turns, best.view.mirror, photo.w, photo.h, vec);
   for (const l of lines) for (const c of l.cells) { [c.x, c.y] = back([c.x, c.y], false); c.u = back(c.u, true); c.v = back(c.v, true); }
   say('Done', 1);
-  return { view: { ...best.view, lowLight: best.neg }, side, lines, hints, english };
+  return { view: best.view, side, lines, hints, english };
 }
 
 function advise(g: Gray, cells: Cell[], l: Look, scale: number, english: number): Hint[] {
