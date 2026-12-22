@@ -3,7 +3,7 @@ import { crop, orient, unorient } from './image';
 import { cellWidth, detectAt, findScale, median, TARGET_W, type RunNet } from './detect';
 import { layout } from './layout';
 import { bits } from './layout';
-import type { Code, Louis, Words } from './language';
+import { englishShare, type Code, type Louis, type Words } from './language';
 
 /** Cells read with less certainty than this are pointed out to the reader. Chosen on the development photos. */
 export const UNSURE = 0.8;
@@ -72,8 +72,8 @@ async function look(t: Tools, g: Gray, l: Look, scale: number) {
   return detectAt(l.neg ? negate(t.run) : t.run, orient(g, l.view.turns, l.view.mirror), scale);
 }
 function englishness(t: Tools, cells: Cell[]) {
-  const sure = cells.filter((c) => c.score > 0.4), text = plain(translate(layout(sure), t.louis, 2));
-  return { n: sure.length, english: t.words.score(text), sum: cells.reduce((a, c) => a + c.score * c.p.reduce((x, q) => x * Math.max(q, 1 - q), 1), 0) };
+  const sure = cells.filter((c) => c.score > 0.4), read = translate(layout(sure), t.louis, 2).flatMap((p) => p.words);
+  return { n: sure.length, english: englishShare(read, t.words), sum: cells.reduce((a, c) => a + c.score * c.p.reduce((x, q) => x * Math.max(q, 1 - q), 1), 0) };
 }
 const looks = (side: Side, turns: View['turns'][]): Look[] => turns.flatMap((r) => [false, true].map((neg) => ({ view: { turns: r, mirror: side === 'back', lowLight: neg }, neg })));
 
@@ -118,7 +118,7 @@ export async function readPage(photo: Gray, t: Tools, opt: ReadOptions = {}): Pr
   // Cells drawn at the wrong size (specks, print, the table) do not belong to the text.
   const w = median(cells.map(cellWidth));
   cells = cells.filter((c) => { const r = cellWidth(c) / w; return r > 0.6 && r < 1.6; });
-  const lines = layout(cells), english = t.words.score(plain(translate(lines, t.louis, 2)));
+  const lines = layout(cells), english = englishShare(translate(lines, t.louis, 2).flatMap((p) => p.words), t.words);
   const hints = advise(photo, cells, best, scale, english);
   const back = ([x, y]: [number, number], vec: boolean) => unorient(x, y, best.view.turns, best.view.mirror, photo.w, photo.h, vec);
   for (const l of lines) for (const c of l.cells) { [c.x, c.y] = back([c.x, c.y], false); c.u = back(c.u, true); c.v = back(c.v, true); }

@@ -17,17 +17,19 @@ export class Words {
     return r ?? -1;
   }
   has(word: string) { return this.level(word) >= 0; }
-  /** Share of letters that sit in real words of three letters or more, 0 to 1. Used to tell text from noise. */
-  score(text: string): number {
-    let good = 0, all = 0;
-    for (const t of text.split(/\s+/)) {
-      const w = t.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '');
-      if (!w && !t) continue;
-      if (/^\d[\d.,:/-]*$/.test(w)) { all += 1; good += 1; continue; }
-      const n = Math.max(t.length, 1);
-      all += n;
-      if (/^[A-Za-z']+$/.test(w) && this.has(w)) good += w.length <= 2 ? w.length * 0.4 : n;
-    }
-    return all ? good / all : 0;
+}
+
+/**
+ * How much of a reading is English, from 0 to 1. Counted in braille cells, not letters: a single random cell
+ * often stands for a whole word ("knowledge", "every"), so short matches prove little and get little credit.
+ */
+export function englishShare(words: { text: string; cells: unknown[] }[], dict: Words): number {
+  let good = 0, all = 0;
+  for (const w of words) {
+    const n = w.cells.length, t = w.text.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '');
+    all += n;
+    if (/^\d[\d.,:/-]*$/.test(t) && n > 1) good += n * 0.7;
+    else if (/^[A-Za-z'\u2019]+$/.test(t) && dict.has(t)) good += n * (n >= 4 ? 1 : n === 3 ? 0.9 : n === 2 ? 0.55 : 0.3);
   }
+  return all ? good / all : 0;
 }

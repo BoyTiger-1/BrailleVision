@@ -33,6 +33,11 @@ describe('two-sided pages', () => {
   });
 });
 
+it('does not mistake a page in another code for English', async () => {
+  const r = await readPage(drawPage(wrapBraille('⠏⠗⠊⠺⠑⠞⠀⠅⠁⠅⠀⠙⠑⠇⠁⠂⠀⠭⠕⠗⠕⠱⠕⠀⠍⠽⠀⠏⠕⠯⠇⠊⠀⠙⠕⠍⠕⠯⠀⠧⠍⠑⠌⠑⠀⠎⠀⠃⠗⠁⠞⠕⠍⠲', 20)), t);
+  expect(r.hints.map((h) => h.id)).toContain('not-english'); expect(r.view.turns).toBe(0);
+});
+
 describe('paragraphs, doubt and suggestions', () => {
   it('keeps lines the writer broke on purpose', async () => {
     const list = ['Shopping', 'milk', 'two apples', 'bread'].map((s) => t.louis.toBraille(s, 2).text);
