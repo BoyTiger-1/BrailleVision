@@ -40,9 +40,9 @@ export function Read({ into, sample }: { into: string; sample: string }) {
   }, [into]);
 
   const working = !!busy; useEffect(() => { if (working) window.scrollTo(0, 0); }, [working]);
-  if (busy) return <div class="busy"><img src={busy.src} alt="" /><div class="scan" style={{ '--d': String(busy.done || 0.001) }} /><div class="busytext"><h1>{busy.stage}</h1><progress value={busy.done} max={1} aria-label="Progress" /></div></div>;
+  if (busy) return <div class="busy" key="busy"><img src={busy.src} alt="" /><div class="scan" style={{ '--d': String(busy.done || 0.001) }} /><div class="busytext"><h1>{busy.stage}</h1><progress value={busy.done} max={1} aria-label="Progress" /></div></div>;
   if (camera) return <Camera onPhoto={(b) => read(b)} onClose={() => setCamera(false)} />;
-  return <div class="take">
+  return <div class="take" key="take">
     <div class="pagehead"><h1>{into ? 'Add a page' : 'Read a page'}</h1></div>
     {error && <div class="alert" role="alert"><p>{error}</p></div>}
     <div class={`choices${over ? ' over' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); const f = e.dataTransfer?.files[0]; if (f) read(f); }}>
