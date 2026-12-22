@@ -1,340 +1,74 @@
 # BrailleVision
 
-BrailleVision turns **physical Braille** on paper into **English text** you can read or hear. Use your phone or webcam to scan embossed or printed dots—no need to copy Unicode Braille characters (`⠓⠑⠇⠇⠕`) from a screen.
+Photograph a page of braille and get the English. It runs in the browser on your phone, and the photo stays there.
 
-The project combines computer vision (finding and grouping dots), machine learning (recognizing single letters), and a simple web interface with optional read-aloud.
+It is for the people around a braille reader who don't read braille themselves: a parent with a homework page, a teacher with a stack of it, a friend with a birthday card. You can read what they wrote, and you can write back.
 
-**Live app:** [braillevision.onrender.com/app/](https://braillevision.onrender.com/app/)
+![The start page: a sheet of embossed braille lit from one side, with yellow English labels under each word](docs/home-desktop.png)
 
----
+## What it does
 
-## About
+- Reads a whole page at once, including contracted braille, capitals, numbers and punctuation.
+- Reads the back of a two-sided sheet from the same photo.
+- Puts the English on the photo, under the dots it came from.
+- Marks the words it isn't sure of. Tap one to see it enlarged in the photo, flip dots, or pick a likely alternative.
+- Helps you hold the camera: closer, straighten up, too dark. It can say so out loud and take the picture by itself when the page is sharp.
+- Reads the text aloud, shares it, prints it, or saves it as text or as a `.brf` braille file.
+- Turns your reply into braille for an embosser, a printout at true size, or a slate (mirrored, so you can punch it from the back).
+- Works offline after the first visit. Pages are saved on your device.
 
-Braille matters for independence and literacy, but many family members, teachers, and coworkers do not read it fluently. BrailleVision is meant to help in everyday situations: checking a label, following along in a classroom, or understanding a note without a dedicated human translator every time.
+Do not use it for medicine, allergy, chemical or safety labels. One wrong dot turns a 1 into a 2.
 
-It is an assistive tool, not a replacement for skilled Braille readers or formal accessibility review.
+## How well it reads
 
----
+Measured on {{PHOTOS}} phone photos that people sent to a public braille service ({{CELLS}} cells, {{WORDS}} words). None were used for training.
 
-## Features
+| Whole photos | Words right | Cell F1 |
+|---|---:|---:|
+| May version | {{OLDW}} | {{OLDF}} |
+| This version, all {{PHOTOS}} photos | {{ALLW}} | {{ALLF}} |
+| This version, 25 photos kept out of tuning | {{LOCKW}} | {{LOCKF}} |
+| This version, 25 photos used for tuning | {{DEVW}} | {{DEVF}} |
 
-- **Camera scanning** — live preview, single capture, or continuous live scan
-- **Image upload** — one file or a batch of images
-- **Physical dot detection** — OpenCV finds round blobs and groups them into standard 6-dot cells
-- **Letter recognition** — trained classifier (`models/braille_classifier.pkl`, ~99% on held-out practice data)
-- **Word and line decoding** — geometric pattern matching when the camera sees multiple cells
-- **Text-to-speech** — optional voice guidance and read-aloud in the browser
-- **Accessible UI** — high contrast, large controls, screen-reader-friendly live regions
+A word counts only if every dot in it is right. An earlier model was scored once on all the photos before I split them; every choice after that used only the tuning half. The photos are mostly Russian braille, so they measure dots, cells and words, but not the last step into English. That step is tested on text with known answers.
 
----
+Two-sided pages: on flatbed scans of Chinese braille books it reads {{FRONTF}} of the front and {{BACKF}} of the back (cell F1). Those are scans, which are easier than phone photos.
+
+Doubtful cells: it marks {{FLAGS}} of cells for checking, and those marks cover {{CAUGHT}} of the {{WRONG}} wrong cells it reported in the {{PHOTOS}} photos. The others look certain and aren't. Check anything that matters.
+
+No blind reader or teacher has tested it yet.
+
+### About the old "~99%"
+
+The May README said the letter classifier was about 99% accurate. That was wrong in every way that matters to someone holding a page. {{RECHECK}} On real letters cut from the photos above it gets {{ONE}}. On whole photos it finds no complete word. Its letter table was also wrong for 13 of the 26 letters, and the sample generator used the same wrong table, so the samples always passed.
+
+## Run it
+
+```sh
+cd app
+npm install
+npm run dev      # http://localhost:5110
+```
+
+[RUN.md](RUN.md) has the build, tests, benchmark and GitHub Pages steps.
 
 ## How it works
 
-### Two recognition paths
+1. A small neural network (640,000 weights, 2.6 MB) looks at the photo after its lighting has been evened out. For each point it says whether a cell is centred there, which of the six dots are raised, and which way the cell leans.
+2. The app tries a few zoom levels, picks the one where cells are the right size, and works out which way up the page is.
+3. Cells are chained into lines, following curved paper, then split into words and paragraphs.
+4. [liblouis](https://liblouis.io) turns the cells into English. This is the same translator many screen readers and braille displays use.
+5. Words with a shaky cell are marked. Suggestions come from flipping the least certain dots and keeping real words.
 
-| Input | Approach |
-|-------|----------|
-| **Single-cell image** (one letter in frame) | Machine learning on a 50×50 cell patch |
-| **Multi-cell photo** (words or lines) | OpenCV dot detection → cell grouping → Grade 1 pattern decode |
+For the back of a sheet, the photo is mirrored and its light and dark swapped: a dent seen from the front is a bump seen from behind.
 
-Both are handled in `backend/braille/ml_detector.py`.
+The network was trained for this project on the training half of the Angelina dataset plus computer-drawn pages. The script is [research/train_cellnet.py](research/train_cellnet.py).
 
-### Pipeline
+## Credits
 
-```mermaid
-flowchart TB
-  subgraph input [Input]
-    CAM[Camera or upload]
-  end
-  subgraph api [API]
-    ML[ml_detector]
-  end
-  subgraph vision [Vision]
-    DOT[Find dots]
-    CELL[Group cells]
-  end
-  subgraph ml [ML]
-    PKL[braille_classifier.pkl]
-  end
-  subgraph out [Output]
-    TXT[English text]
-    TTS[Speech optional]
-  end
-  CAM --> ML
-  ML --> DOT --> CELL
-  CELL -->|one cell| PKL --> TXT
-  CELL -->|many cells| GEO[Pattern decode] --> TXT
-  TXT --> TTS
-```
+- Photos for training and testing: [Angelina Braille Images Dataset](https://github.com/IlyaOvodov/AngelinaDataset) by Ilya Ovodov, CC BY 4.0
+- Two-sided scans, for measuring only: [DSBI](https://github.com/yeluo1994/DSBI)
+- Braille translation: liblouis 3.40, LGPL 2.1 or later, kept as separate files in `app/public/louis` so it can be replaced
+- ONNX Runtime Web, MIT. Word list from SCOWL. Atkinson Hyperlegible Next by the Braille Institute, OFL{{MAG}}
 
-### Dot detection (OpenCV)
-
-1. Contrast enhancement (CLAHE) and thresholding for dark dots and embossed relief  
-2. Contour filtering by size and roundness  
-3. Horizontal grouping into character cells using estimated dot spacing  
-4. Mapping each dot to positions 1–6 in a 2×3 cell, then to Grade 1 English  
-
-### Machine learning
-
-- **Model:** scikit-learn MLP (1024→512→256) with `StandardScaler`  
-- **Training:** `scripts/train_model.py`  
-- **Runtime:** model loads on the API server; the web app calls REST endpoints (browsers do not load the `.pkl` directly)
-
----
-
-## Architecture
-
-1. **Data** — merged training sets: *Braille Alphabet Image Dataset (A–Z)* (2,600 PNGs) and *Braille Dataset* (1,560 JPGs), 4,160 labeled cells total  
-2. **Training** — augmentation (flip, rotate, noise, blur), Otsu binarization, joblib export to `models/braille_classifier.pkl`  
-3. **Vision** — `backend/braille/detector.py`  
-4. **Hybrid inference** — `ml_detector.py`  
-5. **API** — FastAPI in `backend/main.py` (`/scan`, batch routes, WebSocket, static UI at `/app`)  
-6. **Web UI** — `web/` (HTML, CSS, JavaScript)
-
----
-
-## Design notes
-
-Early versions clustered dot *rows* instead of full *cells*; fixing pitch-based bucketing made multi-letter scans reliable. Single-cell ML works well on clean patches; photo crops look different, so multi-cell lines use geometric decoding. Image loading uses byte buffers and `cv2.imdecode` where file paths are awkward on Windows.
-
----
-
-## Roadmap
-
-- Grade 2 (contracted) Braille  
-- Stronger models on real-world cropped cells (e.g. small CNN)  
-- Mobile app with optional on-device inference  
-- Glare and blur detection before capture  
-- Community-contributed labeled photos  
-
----
-
-## Table of contents
-
-- [About](#about)
-- [Features](#features)
-- [How it works](#how-it-works)
-- [Architecture](#architecture)
-- [Design notes](#design-notes)
-- [Roadmap](#roadmap)
-- [Problem statement](#problem-statement)
-- [Repository layout](#repository-layout)
-- [Requirements](#requirements)
-- [Quick start](#quick-start)
-- [Using the web app](#using-the-web-app)
-- [API reference](#api-reference)
-- [Training the model](#training-the-model)
-- [Training data](#training-data)
-- [Accuracy and limitations](#accuracy-and-limitations)
-- [Accessibility](#accessibility)
-- [Troubleshooting](#troubleshooting)
-- [License](#license)
-
----
-
-## Problem statement
-
-Physical Braille uses raised or ink dots in a 6-dot cell layout. BrailleVision:
-
-1. Detects those dots in a camera image  
-2. Groups them into cells (two columns × three rows)  
-3. Decodes Grade 1 English  
-4. Optionally speaks the result  
-
----
-
-## Repository layout
-
-```
-BrailleVision/
-├── models/braille_classifier.pkl
-├── web/                    # Web interface
-├── backend/
-│   ├── main.py
-│   └── braille/            # detector, classifier, ml_detector, decoder
-├── scripts/
-│   ├── train_model.py
-│   └── generate_sample_braille.py
-├── Braille Alphabet Image Dataset (A-Z)/
-├── Braille Dataset/
-├── samples/
-└── frontend/               # Optional React dev UI
-```
-
----
-
-## Requirements
-
-| Component | Notes |
-|-----------|--------|
-| Python | 3.10+ (tested on 3.12) |
-| Dependencies | `backend/requirements.txt` |
-| Browser | Chrome, Edge, or Firefox (camera + speech) |
-| Node.js | Optional, only for `frontend/` |
-
-A webcam or phone camera is enough; GPU is not required.
-
----
-
-## Quick start
-
-### Clone and install
-
-```bash
-git clone https://github.com/BoyTiger-1/BrailleVision.git
-cd BrailleVision
-```
-
-**Windows (PowerShell):**
-
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-**macOS / Linux:**
-
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-### Model file
-
-The repository includes `models/braille_classifier.pkl`. If it is missing:
-
-```bash
-python scripts/train_model.py --augment 4
-```
-
-### Run
-
-```bash
-cd backend
-python main.py
-```
-
-- Web app: http://127.0.0.1:8000/app/  
-- API docs: http://127.0.0.1:8000/docs  
-- Health: http://127.0.0.1:8000/health  
-
----
-
-## Using the web app
-
-1. Open `/app/` and allow camera access if prompted.  
-2. **Start camera**, align Braille inside the corner guides, then **Scan now** or **Live scan**.  
-3. Or **Upload** one or more images.  
-4. Read the translation; use **Read aloud** or enable **Voice guidance** in preferences.  
-5. Toggle **Detection overlay** to see where dots were found.  
-
----
-
-## API reference
-
-Base URL: same host as the app (e.g. `http://127.0.0.1:8000`).
-
-| Endpoint | Description |
-|----------|-------------|
-| `GET /health` | Status and model metrics |
-| `GET /model/info` | Model version and classes |
-| `POST /scan` | Multipart image upload |
-| `POST /scan/base64` | JSON `{ "image": "data:image/...", "include_debug": true }` |
-| `POST /scan/batch` | Multiple files |
-| `POST /scan/batch/base64` | JSON `{ "images": [...] }` |
-| `WS /ws/scan` | Streaming frames |
-
-**Example response:**
-
-```json
-{
-  "text": "hello",
-  "confidence": 0.95,
-  "dot_count": 14,
-  "cell_count": 5,
-  "alignment_hint": "Good alignment. Hold steady for best results.",
-  "debug_image": null,
-  "per_cell_confidence": [0.99, 0.98, 0.99, 0.99, 0.97]
-}
-```
-
----
-
-## Training the model
-
-```bash
-python scripts/train_model.py --augment 4 --out models/braille_classifier.pkl
-```
-
-| Flag | Meaning |
-|------|---------|
-| `--augment 4` | Extra training copies per image |
-| `--out` | Output path for the joblib bundle |
-
-The script discovers Braille dataset folders in the project root automatically.
-
-**Bundle contents:** sklearn pipeline, label encoder, image size, classes, metrics, dataset list.
-
-**CLI test without server:**
-
-```bash
-python backend/run_detect.py samples/braille_hello.png
-```
-
----
-
-## Training data
-
-| Dataset | Location | Count | Format |
-|---------|----------|-------|--------|
-| Braille Alphabet (A–Z) | `Braille Alphabet Image Dataset (A-Z)/` | 2,600 | PNG 50×50, folder per letter |
-| Braille Dataset | `Braille Dataset/Braille Dataset/` | 1,560 | JPG, label = first letter of filename |
-
-Merged training typically reaches **~99%** held-out accuracy on single-cell images.
-
----
-
-## Accuracy and limitations
-
-| Scenario | What to expect |
-|----------|----------------|
-| Clean single-letter images | Very high accuracy (ML) |
-| Multi-letter synthetic samples | Reliable via pattern decode |
-| Real camera, good lighting | Generally good; depends on focus and glare |
-| Handwritten Braille | Variable |
-| Grade 2 contracted Braille | Not supported yet |
-| Unicode Braille text | Not supported (by design) |
-
-Typical latency: about 100–500 ms per frame on a laptop CPU.
-
----
-
-## Accessibility
-
-- Skip link to main content  
-- Large touch targets and high-contrast theme  
-- `aria-live` region for new translations  
-- Web Speech API for optional read-aloud  
-- Alignment hints when detection is weak  
-
----
-
-## Troubleshooting
-
-| Issue | What to try |
-|-------|-------------|
-| `Model not found` | Run `python scripts/train_model.py` |
-| Camera blocked | Use HTTPS or localhost; check browser permissions |
-| Scan failed | Confirm `/health` responds |
-| Empty text | Better light, move closer, hold paper flat |
-| Wrong letters | Reduce blur; keep paper parallel to the camera |
-
----
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+BrailleVision's own code is MIT. The two folders of single-letter pictures are the May training data, kept so the old number can be checked.

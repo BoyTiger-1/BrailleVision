@@ -4,7 +4,7 @@ import { WordField } from './WordField';
 import r from '../results.json';
 
 const pc = (a: number, b: number, d = 1) => (100 * a / b).toFixed(d) + '%', n = (x: number) => x.toLocaleString('en');
-const { old, all, locked, dev, books, handwritten: hand, flags } = r;
+const { old, all, locked, dev, books, handwritten: hand, flags, sides } = r;
 
 export function Accuracy() {
   useTitle('Accuracy');
@@ -16,7 +16,7 @@ export function Accuracy() {
       <p>These are phone photos that people sent to a public braille reading service: school books, handwritten work, some of it dim, tilted or lit by a flash. They hold {n(all.cells)} cells and {n(all.words)} words. The reader never trained on them.</p>
       <div class="scroll" tabIndex={0} role="region" aria-label="Results table"><table><thead><tr><th scope="col">Whole photos</th><th scope="col" class="n">Words right</th><th scope="col" class="n">Cell F1</th></tr></thead><tbody>
         {row('May version', old)}{row('This version, all photos', all, true)}{row('This version, 25 photos kept out of tuning', locked)}{row('This version, 25 photos used for tuning', dev)}</tbody></table></div>
-      <p>A word counts only if every dot of every cell in it is right. Cell F1 charges for cells that were missed and for cells that were made up.</p></div></article>
+      <p>A word counts only if every dot of every cell in it is right. Cell F1 charges for cells that were missed and for cells that were made up. An earlier model was scored once on all 50 photos before they were split in two; every choice since then used only the tuning half.</p></div></article>
 
     <article><h2>It depends on the photo</h2><div>
       <Photos pages={r.pages.filter((p) => !p.dev)} title="Kept out of tuning" /><Photos pages={r.pages.filter((p) => p.dev)} title="Used for tuning" />
@@ -24,7 +24,9 @@ export function Accuracy() {
       <p>Flat, sharp pages lit from one side come out nearly perfect. A flash straight on, or thin paper with strong dots on the back, still causes most of the mistakes.</p></div></article>
 
     <article><h2>When it is wrong, does it say so?</h2><div>
-      <p>Often, not always. {pc(flags.share, 1)} of cells are marked for checking, and those marks cover {n(flags.caught)} of the {n(flags.wrong)} wrong cells it reported. The rest look certain and are wrong, so check anything that matters against the photo.</p></div></article>
+      <p>Often, not always. {pc(flags.marked, flags.cells)} of cells are marked for checking, and those marks cover {n(flags.caught)} of the {n(flags.wrong)} wrong cells it reported. The rest look certain and are wrong, so check anything that matters against the photo.</p></div></article>
+
+    <article><h2>Both sides of the sheet</h2><div><p>On flatbed scans of two-sided Chinese books, which it never trained on, cell F1 is {(100 * sides.front).toFixed(1)}% for the front and {(100 * sides.back).toFixed(1)}% for the back, from the same scan ({n(sides.cells)} cells). Scans are easier than phone photos.</p></div></article>
 
     <article><h2>Easier pages</h2><div><p>On {n(books.cells)} cells of clean book pages held out from training, words are {pc(books.wordsRight, books.words)} right. On held-out handwritten student work, {pc(hand.wordsRight, hand.words)}. Those photos came from the same people as the training photos, so treat them as the best case.</p></div></article>
 
@@ -38,6 +40,6 @@ export function Accuracy() {
 
     <article><h2>Do not use it for safety</h2><div><p>Not for medicine, allergy, chemical or warning labels. One wrong dot turns 1 into 2. Ask a braille reader or a pharmacist.</p></div></article>
 
-    <article><h2>Built on</h2><div><p>Training and test photos: <a href="https://github.com/IlyaOvodov/AngelinaDataset">Angelina Braille Images Dataset</a> by Ilya Ovodov, CC BY 4.0. Braille translation: <a href="https://liblouis.io">liblouis</a>, LGPL 2.1 or later. The reader runs on ONNX Runtime Web, MIT. Word list: SCOWL. Typeface: Atkinson Hyperlegible Next by the Braille Institute, OFL.</p></div></article>
+    <article><h2>Built on</h2><div><p>Training and test photos: <a href="https://github.com/IlyaOvodov/AngelinaDataset">Angelina Braille Images Dataset</a> by Ilya Ovodov, CC BY 4.0. Braille translation: <a href="https://liblouis.io">liblouis</a>, LGPL 2.1 or later. The reader runs on ONNX Runtime Web, MIT. Two-sided scans, for measuring only: <a href="https://github.com/yeluo1994/DSBI">DSBI</a>. Word list: SCOWL. Typeface: Atkinson Hyperlegible Next by the Braille Institute, OFL.</p></div></article>
   </div>;
 }

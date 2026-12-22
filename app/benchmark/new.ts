@@ -25,5 +25,5 @@ for (const [k, s] of Object.entries(parts)) if (s.cells) console.log(`${folder}/
 console.log(`${(ms / n).toFixed(0)} ms per photo`);
 const wrong = conf.filter((c) => !c.ok).length;
 for (const t of [0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95]) { const f = conf.filter((c) => c.c < t); console.log(`${t === UNSURE ? '*' : ' '} sure < ${t}: flags ${pct(f.length, conf.length)} of cells, catches ${pct(f.filter((c) => !c.ok).length, wrong)} of ${wrong} wrong cells`); }
-const low = conf.filter((c) => c.c < UNSURE), flags = { share: low.length / conf.length, caught: low.filter((c) => !c.ok).length, wrong };
+const low = conf.filter((c) => c.c < UNSURE), flags = { cells: conf.length, marked: low.length, caught: low.filter((c) => !c.ok).length, wrong };
 fs.writeFileSync(path.join(DATA, `new_${folder}_${split}${part}.json`), JSON.stringify({ parts, flags, pages: out }, null, 1));

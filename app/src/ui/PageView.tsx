@@ -16,7 +16,7 @@ const uni = (l: Line) => l.cells.map((c, i) => '\u2800'.repeat(i || c.gap < 12 ?
 
 export function PageView({ id, start }: { id: string; start: number }) {
   const [doc, setDoc] = useState<Doc | null | undefined>(undefined), [pi, setPi] = useState(start), [paras, setParas] = useState<{ words: TextWord[] }[] | null>(null);
-  const [sel, setSel] = useState<number | null>(null), [spoken, setSpoken] = useState<number | null>(null), [voice, setVoice] = useState<'idle' | 'speaking' | 'paused'>('idle'), [turning, setTurning] = useState(''), [error, setError] = useState('');
+  const [sel, setSel] = useState<number | null>(null), [spoken, setSpoken] = useState<number | null>(null), [voice, setVoice] = useState<'idle' | 'speaking' | 'paused'>('idle'), [turning, setTurning] = useState(''), [error, setError] = useState(''), [labels, setLabels] = useState(() => innerWidth > 860);
   const undo = useRef<Line[][]>([]), speaker = useRef<Speaker | null>(null), opener = useRef<HTMLElement | null>(null); speaker.current ??= new Speaker(setSpoken, setVoice);
   useTitle(doc?.title ?? 'Page');
   useEffect(() => { loadDoc(id).then((d) => { setDoc(d ?? null); setPi((p) => Math.min(p, (d?.pages.length ?? 1) - 1)); }); return () => speaker.current?.stop(); }, [id]);
@@ -52,10 +52,11 @@ export function PageView({ id, start }: { id: string; start: number }) {
   return <div class="reader">
     <h1 class="sr">{doc.title}</h1>
     <section class="shot" aria-label="Photo">
-      <Photo page={page} words={words} active={seen} onPick={(i) => open(i)} />
+      <Photo page={page} words={words} active={seen} labels={labels && !turning} onPick={(i) => open(i)} />
       {turning && <p class="over-photo" role="status">{turning}</p>}
       <div class="shotbar">
         <div class="seg" role="group" aria-label="Side of the sheet"><button aria-pressed={side === 'front'} disabled={!!turning} onClick={() => side !== 'front' && reread('front')}>Front</button><button aria-pressed={side === 'back'} disabled={!!turning} onClick={() => side !== 'back' && reread('back')}>Back</button></div>
+        <button class="link" aria-pressed={labels} onClick={() => setLabels(!labels)}>English on the photo</button>
         <button class="link" disabled={!!turning} onClick={() => reread(side, ((page.read.view.turns + 1) % 4) as 0)}>Turn a quarter</button>
         <button class="link" disabled={!!turning} onClick={() => reread(side)}>Read again</button>
       </div>

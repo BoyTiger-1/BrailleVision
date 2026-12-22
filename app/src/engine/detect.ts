@@ -32,7 +32,7 @@ export async function detectAt(run: RunNet, g: Gray, scale: number, thr = 0.3): 
 }
 
 /** A big page goes through the network in overlapping strips, so an older phone does not run out of memory. */
-const BAND = 640, LAP = 160;
+const BAND = 480, LAP = 160;
 async function inBands(run: RunNet, page: Float32Array, H: number, W: number): Promise<Float32Array> {
   if (H <= BAND + 2 * LAP) return run(page, H, W);
   const w = W / 4, h = H / 4, out = new Float32Array(13 * h * w);

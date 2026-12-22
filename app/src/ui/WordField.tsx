@@ -6,7 +6,7 @@ export function WordField({ old, now, total }: { old: number; now: number; total
     const c = cv.current!, still = matchMedia('(prefers-reduced-motion: reduce)').matches; let raf = 0, from = shown.current, t0 = 0, seen = false; const to = which === 'now' ? now : old;
     const draw = () => {
       const w = c.clientWidth, h = c.clientHeight, d = Math.min(2, devicePixelRatio || 1); c.width = w * d; c.height = h * d; const x = c.getContext('2d')!; x.scale(d, d);
-      const cols = Math.max(20, Math.ceil(Math.sqrt(total * w / h))), s = w / cols; x.fillStyle = x.strokeStyle = '#070707'; x.lineWidth = Math.max(0.7, s * 0.05);
+      let cols = Math.max(20, Math.ceil(Math.sqrt(total * w / h))); while (Math.ceil(total / cols) * w / cols > h) cols++; const s = w / cols; x.fillStyle = x.strokeStyle = '#070707'; x.lineWidth = Math.max(0.7, s * 0.05);
       // walk in a fixed shuffled order, so misses are spread out rather than piled at the end
       for (let i = 0; i < total; i++) { const k = (i * 1471) % total, X = (i % cols + 0.5) * s, Y = (Math.floor(i / cols) + 0.5) * s; x.beginPath(); x.arc(X, Y, s * (k < shown.current ? 0.36 : 0.12), 0, 7); x.fill(); }
     };
