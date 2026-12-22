@@ -4,7 +4,7 @@ export type Fix =
   | { kind: 'wrong'; row: number; col: number; want: number; got: number; at: [number, number]; sure: boolean }
   | { kind: 'missing'; row: number; col: number; want: number; after: [number, number] | null }
   | { kind: 'extra'; got: number; at: [number, number] };
-export interface Check { fixes: Fix[]; right: number; total: number; /** false when the photo does not look like this message at all */ same: boolean }
+export interface Check { fixes: Fix[]; right: number; total: number; /** false when the photo has too few matching cells, or many more cells than the message, so it does not look like this message at all */ same: boolean }
 
 const bits = (d: number) => { let n = 0; while (d) { n += d & 1; d >>= 1; } return n; };
 
@@ -26,7 +26,7 @@ export function compare(rows: string[], lines: Line[]): Check {
     } else if (i && Math.abs(c - cost[(i - 1) * W + j] - 1) < 1e-4) { i--; fixes.push({ kind: 'missing', row: want[i].row, col: want[i].col, want: want[i].d, after: j ? got[j - 1].at : null }); }
     else { j--; fixes.push({ kind: 'extra', got: got[j].d, at: got[j].at }); }
   }
-  return { fixes: fixes.reverse(), right, total: n, same: n > 0 && right / Math.max(n, 1) >= 0.5 };
+  return { fixes: fixes.reverse(), right, total: n, same: n > 0 && right / Math.max(n, m) >= 0.5 };
 }
 /** Swapping one cell for another costs less when most dots agree. */
 const swap = (a: number, b: number) => (a === b ? 0 : 0.5 + bits(a ^ b) * 0.12);

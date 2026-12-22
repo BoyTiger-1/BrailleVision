@@ -28,9 +28,9 @@ npm run preview    # serves it on http://localhost:5110
 ## Tests
 
 ```sh
-npm test                          # reader, translation, editing, files
+npm test                          # reader, translation, editing, files, card check, learning, links
 npx playwright install chromium   # once
-npm run build && npm run test:e2e # keyboard use, accessibility rules, offline, privacy, layout
+npm run build && npm run test:e2e # keyboard use, accessibility rules, card check, learning, offline, privacy, layout
 ```
 
 Set `CHROMIUM=/path/to/chrome` to use a browser you already have.

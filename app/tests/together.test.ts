@@ -20,6 +20,7 @@ describe('checking a card you punched', () => {
     expect(c.fixes).toHaveLength(1); expect(advise(c.fixes[0])).toBe('Punch dots 2 and 5. Press dot 6 flat with a fingernail.');
   });
   it('a skipped cell is one mistake, not a page of them', () => { const r = card(), s = r.join('\n'), c = compare(r, asLines(s.slice(0, 3) + s.slice(4))); expect(c.fixes.map((f) => f.kind)).toEqual(['missing']); });
+  it('knows when the photo is of a much longer page', () => { const long = rows('Today we went to the science museum. I touched a real meteorite! It was heavier than my whole backpack. Can we go back on Saturday at 10:30? I saved you the map.'); expect(compare(card(), asLines(long.join('\n'))).same).toBe(false); });
   it('knows when the photo shows something else', () => { expect(compare(card(), asLines(rows('Two eggs, flour and a pinch of salt').join('\n'))).same).toBe(false); });
 });
 

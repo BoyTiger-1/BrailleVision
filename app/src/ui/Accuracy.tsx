@@ -39,10 +39,12 @@ export function Accuracy() {
 
     <article><h2>What has not been measured</h2><div>
       <p>The test photos are mostly Russian braille. Dots are dots in any language, so cells and words count fairly, but the step from cells to English is checked only on text with known answers, not on a large set of English photos.</p>
+      <p>The largest English photo I could test, a curved book page, reads well in the middle of its lines and wrongly near the spine. It is one of the samples, so you can see for yourself.</p>
+      <p>Checking a punched card has been tried on computer-drawn cards only, not yet on one made with a real slate.</p>
       <p>No blind reader or teacher has tested this app yet. The screen reader labels and keyboard paths pass automatic checks, which is not the same thing.</p></div></article>
 
     <article><h2>Do not use it for safety</h2><div><p>Not for medicine, allergy, chemical or warning labels. One wrong dot turns 1 into 2. Ask a braille reader or a pharmacist.</p></div></article>
 
-    <article><h2>Built on</h2><div><p>Training and test photos: <a href="https://github.com/IlyaOvodov/AngelinaDataset">Angelina Braille Images Dataset</a> by Ilya Ovodov, CC BY 4.0. Braille translation: <a href="https://liblouis.io">liblouis</a>, LGPL 2.1 or later. The reader runs on ONNX Runtime Web, MIT. Two-sided scans, for measuring only: <a href="https://github.com/yeluo1994/DSBI">DSBI</a>. Word list: SCOWL. Typeface: Atkinson Hyperlegible Next by the Braille Institute, OFL.</p></div></article>
+    <article><h2>Built on</h2><div><p>Training and test photos: <a href="https://github.com/IlyaOvodov/AngelinaDataset">Angelina Braille Images Dataset</a> by Ilya Ovodov, CC BY 4.0. Braille translation: <a href="https://liblouis.io">liblouis</a>, LGPL 2.1 or later. The reader runs on ONNX Runtime Web, MIT. Sample book page: photo by <a href="https://commons.wikimedia.org/wiki/File:Braille_magazine_example_pages.jpeg">Econterms</a>, cropped, CC BY-SA 4.0. Two-sided scans, for measuring only: <a href="https://github.com/yeluo1994/DSBI">DSBI</a>. Word list: SCOWL. Typeface: Atkinson Hyperlegible Next by the Braille Institute, OFL.</p></div></article>
   </div>;
 }

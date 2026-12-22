@@ -12,7 +12,7 @@ const SAMPLES = {
   letter: { file: 'samples/letter.jpg', title: 'Letter from Maya', name: 'A letter', about: 'Writing on both sides of the sheet' },
   homework: { file: 'samples/homework.jpg', title: 'Science homework', name: 'Science homework', about: 'Tilted, in poor light' },
   magazine: { file: 'samples/magazine.jpg', title: 'A curved book page', name: 'A real book page', about: 'Curved into the spine. The edge comes out wrong' },
-  card: { file: 'samples/card.jpg', title: 'Birthday card', name: 'A card with two mistakes', about: 'Punched by hand. See if it finds them' },
+  card: { file: 'samples/card.jpg', title: 'Birthday card', name: 'A card with two mistakes', about: 'See if it finds them' },
 } as const;
 /** What the sample card was meant to say. */
 const CARD = 'Happy birthday, Maya! You are ten today. Love, Dad';
@@ -56,7 +56,7 @@ export function Read({ into, sample, check }: { into: string; sample: string; ch
       {error && <div class="alert" role="alert"><p>{error}</p></div>}
       <button class="big yellow" onClick={() => setCamera(true)}><strong>Use the camera</strong><span>It guides you and takes the picture when it's sharp.</span></button>
       <label class={`big black${over ? ' over' : ''}`}><input type="file" accept="image/*" class="sr" onChange={(e) => { const f = e.currentTarget.files?.[0]; if (f) read(f); e.currentTarget.value = ''; }} /><strong>Choose a photo</strong><span>Or drop one anywhere here, or paste it.</span></label>
-      <h2>{check ? 'No card yet?' : 'No braille nearby? Try one of these.'}</h2><ul class="samples">{list.map((k) => <li><button class="row" onClick={() => useSample(k)}><img src={`samples/thumb-${k}.jpg`} alt="" width="72" height="54" loading="lazy" /><strong>{SAMPLES[k].name}</strong><span>{SAMPLES[k].about}</span></button></li>)}</ul>
+      <h2>{check ? 'No card yet?' : 'No braille nearby? Try one of these.'}</h2><ul class="samples">{list.map((k) => <li><button class="row" onClick={() => useSample(k)}><img src={`samples/thumb-${k}.jpg`} alt="" width="72" height="54" loading="lazy" /><strong>{SAMPLES[k].name}</strong><span>{SAMPLES[k].about}</span></button></li>)}</ul><p class="fine">{check ? 'This card was drawn by a computer.' : 'The book page is a real photo. The other three were drawn by a computer.'}</p>
     </div>
     <Lamp />
   </div>;
