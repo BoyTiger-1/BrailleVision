@@ -43,6 +43,8 @@ describe('paragraphs, doubt and suggestions', () => {
     const list = ['Shopping', 'milk', 'two apples', 'bread'].map((s) => t.louis.toBraille(s, 2).text);
     expect((await read(drawPage([...page(LETTER), ...list]))).text.split('\n').slice(-3)).toEqual(['milk', 'two apples', 'bread']);
   });
+  it('spells out initials', async () => { expect((await read(drawPage(page('P.S. Mr Lee is from the U.K. and likes tea'))))
+    .text).toBe('P.S. Mr Lee is from the U.K. and likes tea'); });
   it('offers the right word when one dot was misread', async () => {
     const { r } = await read(drawPage(page('Please bring the blue notebook home')));
     const c = r.lines[0].cells.find((x) => x.dots === 0b000011)!;    // b

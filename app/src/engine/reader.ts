@@ -25,6 +25,10 @@ const uni = (d: number) => String.fromCharCode(0x2800 + d);
 const HYPHEN = 0x24;
 const core = (w: string) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
 
+/** "P.S." and "U.K.": liblouis reads the S as the word "so", so spell runs of capital, letter, full stop out here. */
+const LETTERS = new Map([...'\u2801\u2803\u2809\u2819\u2811\u280b\u281b\u2813\u280a\u281a\u2805\u2807\u280d\u281d\u2815\u280f\u281f\u2817\u280e\u281e\u2825\u2827\u283a\u282d\u283d\u2835'].map((c, i) => [c, String.fromCharCode(65 + i)]));
+const initials = (b: string) => (/^(\u2820[\u2801-\u283e]\u2832){2,}$/.test(b) && [...b].every((c, i) => i % 3 !== 1 || LETTERS.has(c)) ? [...b].map((c, i) => (i % 3 === 1 ? LETTERS.get(c) + '.' : '')).join('') : null);
+
 /** Translate laid-out cells, remembering which cells every printed word came from. */
 export function translate(lines: Line[], louis: Louis, code: Code, words?: Words): Paragraph[] {
   const paras: { s: string; at: ([number, number] | null)[] }[] = [];
@@ -51,7 +55,7 @@ export function translate(lines: Line[], louis: Louis, code: Code, words?: Words
       while (b < s.length && at[b]) b++;
       const cells = at.slice(a, b).filter((x): x is [number, number] => !!x);
       const prev = out[out.length - 1], first = cells[0];
-      let t = text.slice(i, j);
+      let t = initials(s.slice(a, b)) ?? text.slice(i, j);
       if (words && t.includes('-')) { const k = t.replace(/-/, ''), last = cells.findIndex(([l]) => l !== first?.[0]); if (last > 0 && !words.has(core(t)) && words.has(core(k))) t = k; }
       if (prev && first && prev.cells.some((c) => c[0] === first[0] && c[1] === first[1])) prev.text += ' ' + t;
       else out.push({ text: t, cells, conf: Math.min(1, ...cells.map(([l, c]) => lines[l].cells[c].conf)) });

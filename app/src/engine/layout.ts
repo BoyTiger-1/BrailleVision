@@ -160,7 +160,8 @@ function markBreaks(lines: Line[], adv: number) {
       if (!i) return;
       let first = 1; while (first < l.cells.length && l.cells[first].gap === 0) first++;
       const room = width - end(ls[i - 1]);
-      l.breakBefore = room > first + 1.5 || gaps[i - 1] > pitchY * 1.6;
+      // A new paragraph is indented two cells; a page number or signature sits further in.
+      l.breakBefore = room > first + 1.5 || gaps[i - 1] > pitchY * 1.6 || start(l) - start(ls[i - 1]) > 1.5;
     });
   }
   let last = lines[0]?.column;
