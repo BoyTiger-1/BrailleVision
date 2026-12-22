@@ -28,8 +28,8 @@ export function Learn({ id }: { id: string }) {
   const reply = (sid: string) => { if (!step || answer) return; const ok = sign(sid).means === sign(step.id).means; setAnswer(sid); put(step.id, ok ? Math.max(2, (known[step.id]?.level ?? 1) + 1) : 1); say(ok ? 'Right' : `It is ${title(step.id)}`, false); if (ok) setTimeout(forward, 750); };
   useEffect(() => { const k = (e: KeyboardEvent) => { const n = Number(e.key); if (step?.ask && !answer && n >= 1 && n <= 4 && opts[n - 1]) reply(opts[n - 1].id); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
   if (!docs) return <p class="wait">Opening</p>;
-  const total = words.length, pc = total ? Math.round(100 * mine.size / total) : 0, learnt = SIGNS.filter((s) => knows(known, s.id)).length, narrow = innerWidth < 760;
-  const sheet = page ? null : onSheet(lines, words.map((w, i) => ({ ...w, text: mine.has(i) ? w.text : '' })), narrow ? 8 : 13);
+  const total = words.length, pc = total ? Math.round(100 * mine.size / total) : 0, learnt = SIGNS.filter((s) => knows(known, s.id)).length;
+  const sheet = page ? null : onSheet(lines, words.map((w, i) => ({ ...w, text: mine.has(i) ? w.text : '' })), 13);
   const at = where ? words[where.s.word]?.cells[where.x.cell] : undefined;
   return <div class="learn">
     <section class="shot" aria-label="The page you are learning from">{page ? <Photo page={page} words={words} active={null} labels only={mine} dimmed onPick={() => {}} /> : <Paper rows={sheet!.rows} labels={sheet!.labels} max={44} top={28} say="A short braille note to practise on" />}
@@ -40,7 +40,7 @@ export function Learn({ id }: { id: string }) {
       {step && <><h1 class="sr">Learn to read braille</h1>
         <div class="card"><CellGlyph dots={sign(step.id).dots} />{page && at && <Closeup key={turn} cells={words[where!.s.word].cells.filter(([l]) => l === at[0]).map(([l, c]) => lines[l].cells[c])} page={page} cur={where!.x.cell} plain />}</div>
         {step.ask ? <><h2>{answer && sign(answer).means !== sign(step.id).means ? `It’s “${title(step.id)}”.` : 'What is this?'}</h2><div class="answers">{opts.map((o, i) => <button class={answer ? (o.id === step.id ? 'yes' : o.id === answer ? 'no' : '') : ''} disabled={!!answer} onClick={() => reply(o.id)}><small aria-hidden="true">{i + 1}</small>{title(o.id)}</button>)}</div>{answer && sign(answer).means !== sign(step.id).means && <button class="btn go" onClick={forward}>Go on</button>}</>
-          : <><h2>This is “{title(step.id)}”.</h2><p>{about(step.id)}{where && ` Here it is in “${where.s.text}”.`}</p><button class="btn go" onClick={() => { put(step.id, 1); forward(); }}>Got it</button></>}
+          : <><h2>This is “{title(step.id)}”.</h2><p>{about(step.id)}{where && where.s.text !== title(step.id) && ` Here it is in “${where.s.text}”.`}</p><button class="btn go" onClick={() => { put(step.id, 1); forward(); }}>Got it</button></>}
       </>}
       {!total && docs && <p>Getting the page ready</p>}
       <p class="tally">{learnt} of {SIGNS.length} signs learned. <A to="/write">Write with them</A></p>

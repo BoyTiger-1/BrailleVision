@@ -10,8 +10,8 @@ const day = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'num
 function Tile({ doc }: { doc: Doc }) {
   const cv = useRef<HTMLCanvasElement>(null), p = doc.pages[0], im = useBitmap(p.photo);
   useEffect(() => {
-    const c = cv.current; if (!c || !im) return; const { m, W } = viewTransform(p.read.view, p.w, p.h), first = p.read.lines[0]?.cells[0], u = first ? Math.hypot(...first.u) : W / 60;
-    const draw = () => { const w = c.clientWidth, h = c.clientHeight, d = Math.min(2, devicePixelRatio || 1), k = Math.max(w / W, Math.min(15 / u, w / W * 2.4)); c.width = w * d; c.height = h * d; const x = c.getContext('2d')!, f = first ? [m[0] * first.x + m[2] * first.y + m[4], m[1] * first.x + m[3] * first.y + m[5]] : [0, 0]; const ox = Math.min(0, Math.max(w - W * k, 26 - f[0] * k)), oy = Math.min(0, 34 - f[1] * k); x.setTransform(d * k, 0, 0, d * k, d * ox, d * oy); x.transform(...m); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0); };
+    const c = cv.current; if (!c || !im) return; const { m, W, H } = viewTransform(p.read.view, p.w, p.h), first = p.read.lines[0]?.cells[0], u = first ? Math.hypot(...first.u) : W / 60;
+    const draw = () => { const w = c.clientWidth, h = c.clientHeight, d = Math.min(2, devicePixelRatio || 1), k = Math.max(w / W, h / H, Math.min(15 / u, w / W * 2.4)); c.width = w * d; c.height = h * d; const x = c.getContext('2d')!, f = first ? [m[0] * first.x + m[2] * first.y + m[4], m[1] * first.x + m[3] * first.y + m[5]] : [0, 0]; const ox = Math.min(0, Math.max(w - W * k, 26 - f[0] * k)), oy = Math.min(0, Math.max(h - H * k, 34 - f[1] * k)); x.setTransform(d * k, 0, 0, d * k, d * ox, d * oy); x.transform(...m); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0); };
     draw(); const ro = new ResizeObserver(draw); ro.observe(c); return () => ro.disconnect();
   }, [im]);
   return <canvas ref={cv} aria-hidden="true" />;

@@ -24,7 +24,7 @@ await shoot('homework.jpg', br(['Maya, science, page 4', 'Why do we have seasons
   { shape: 0.82, angle: -0.085, tilt: 0.16, blur: 2.6, tint: [1.0, 0.99, 0.96], desk: [58, 64, 70], strength: 95, vignette: 0.75, seed: 11 });
 // A hand-punched card with two mistakes in it: one dot missing, one too many. `CARD` in src/ui/Read.tsx says what it should be.
 const card = br(['Happy birthday, Maya! You are ten today. Love, Dad'], 20).map((r) => [...r]), hit = (row: number, cell: number, dots: number) => { let n = -1; card[row] = card[row].map((c) => (c !== '\u2800' && ++n === cell ? String.fromCharCode(c.charCodeAt(0) ^ dots) : c)); };
-hit(0, 2, 0b000001); hit(1, 3, 0b100000);
+hit(0, 2, 0b000001); hit(1, 6, 0b000010);
 await shoot('card.jpg', card.map((r) => r.join('')), undefined, { shape: 0.62, angle: 0.05, tilt: 0.08, blur: 1.1, tint: [1.08, 1.03, 0.93], desk: [40, 52, 60], strength: 230, vignette: 0.35, seed: 5 });
 for (const k of ['letter', 'homework', 'magazine', 'card']) { const m = await sharp(out + k + '.jpg').metadata(), w = m.width!, h = m.height!, s = w * 0.3; await sharp(out + k + '.jpg').extract({ left: Math.round(w * 0.3), top: Math.round(h * 0.3), width: Math.round(s), height: Math.round(s * 0.75) }).resize(216, 162).jpeg({ quality: 80 }).toFile(out + `thumb-${k}.jpg`); }
 if (process.argv[2]) { await sharp(process.argv[2]).rotate().resize(3000, 3000, { fit: 'inside' }).jpeg({ quality: 80 }).toFile(out + 'magazine.jpg'); console.log('magazine'); }

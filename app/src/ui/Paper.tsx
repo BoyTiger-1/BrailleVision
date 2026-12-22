@@ -18,16 +18,19 @@ export function onSheet(lines: Line[], words: (Word & { check?: boolean })[], wr
   return { rows: outR.map((x) => x ?? ''), labels: outL };
 }
 
+/** How tall a stage must be for these rows to fill a given width. */
+export const tallEnough = (rows: string[], width: number, max = 40) => Math.min(max, (width - 28) / (Math.max(1, ...rows.map((r) => r.length)) * CELL_W)) * ROW_H * rows.length + 44;
+
 interface Props {
   rows: string[]; labels?: Label[]; /** what a screen reader says instead */ say: string;
   /** Show the sheet from behind, with the writing mirrored. */ flip?: boolean;
   /** Largest size of a dot gap in pixels. */ max?: number; top?: number; className?: string; /** rows to leave room for */ room?: number;
   /** Move the lamp to this cell. */ glow?: [row: number, col: number] | null;
   /** The visitor holds the lamp: x and y from 0 to 1, and how high it is. */ lamp?: { x: number; y: number; high: number };
-  onDraw?: (c: HTMLCanvasElement) => void; children?: ComponentChildren;
+  onDraw?: (c: HTMLCanvasElement) => void; /** fixed height in pixels */ tall?: number; children?: ComponentChildren;
 }
 /** Embossed paper under a lamp: the material of the whole app. The dots are drawn from real braille cells. */
-export function Paper({ rows, labels = [], say, flip = false, max = 40, top = 34, className = '', room = 0, glow, lamp, onDraw, children }: Props) {
+export function Paper({ rows, labels = [], say, flip = false, max = 40, top = 34, className = '', room = 0, glow, lamp, onDraw, tall, children }: Props) {
   const box = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), tags = useRef<HTMLDivElement>(null), [flat, setFlat] = useState(false), live = useRef({ rows, labels, flip, max, top, glow, lamp, room, onDraw }), again = useRef<(text?: boolean) => void>(() => {});
   live.current = { rows, labels, flip, max, top, glow, lamp, room, onDraw };
   useEffect(() => {
@@ -42,8 +45,8 @@ export function Paper({ rows, labels = [], say, flip = false, max = 40, top = 34
       const none = place([], cols, rs); sheet.setText({ ...none, cells }, none); if (first) { at.x = -W * 0.25; at.y = -H * 0.1; to.x = W * 0.2; to.y = H * 0.02; first = false; } ask();
     };
     const pose = (k: number): Pose => {
-      const [w, h] = sheet.size, side = W < 600 ? 14 : 28, f = ease(k), l = side - (PAD - 0.25) * pitch + w * pitch / 2, r = W - side + (PAD - 0.25) * pitch - w * pitch / 2;
-      return { scale: pitch * (1 - 0.14 * Math.sin(Math.PI * f)), x: mix(l, r, f), y: live.current.top - TOP * pitch + h * pitch / 2, tiltX: 0, tiltY: Math.PI * f, spin: 0 };
+      const [w, h] = sheet.size, side = Math.min(W < 600 ? 14 : 28, (PAD - 0.25) * pitch), f = ease(k), l = side - (PAD - 0.25) * pitch + w * pitch / 2, r = W - side + (PAD - 0.25) * pitch - w * pitch / 2;
+      return { scale: pitch * (1 - 0.14 * Math.sin(Math.PI * f)), x: mix(l, r, f), y: Math.min(live.current.top, TOP * pitch) - TOP * pitch + h * pitch / 2, tiltX: 0, tiltY: Math.PI * f, spin: 0 };
     };
     const ask = () => { if (!raf && seen) raf = requestAnimationFrame(frame); };
     const frame = (now: number) => {
@@ -62,5 +65,5 @@ export function Paper({ rows, labels = [], say, flip = false, max = 40, top = 34
     return () => { ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); b.removeEventListener('pointermove', move); b.removeEventListener('pointerleave', leave); sheet.free(); };
   }, []);
   const key = rows.join('\n'); useEffect(() => { again.current(true); }, [key, max, top, room]); useEffect(() => { again.current(); }, [flip, glow?.[0], glow?.[1], lamp, labels]);
-  return <div class={`paper-stage ${className}`} ref={box}><p class="sr">{say}</p>{flat ? <p class="flatbraille" aria-hidden="true">{rows.join('\n')}</p> : <canvas ref={cv} aria-hidden="true" />}<div class="tags" ref={tags} aria-hidden="true">{labels.map((w) => <span class={`${w.hot ? 'hot' : ''}${w.dim ? ' dim' : ''}`}>{w.text}</span>)}</div>{children}</div>;
+  return <div class={`paper-stage ${className}`} ref={box} style={tall ? { height: `${tall}px` } : undefined}><p class="sr">{say}</p>{flat ? <p class="flatbraille" aria-hidden="true">{rows.join('\n')}</p> : <canvas ref={cv} aria-hidden="true" />}<div class="tags" ref={tags} aria-hidden="true">{labels.map((w) => <span class={`${w.hot ? 'hot' : ''}${w.dim ? ' dim' : ''}`}>{w.text}</span>)}</div>{children}</div>;
 }

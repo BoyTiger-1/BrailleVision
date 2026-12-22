@@ -7,10 +7,12 @@ import r from '../results.json';
 const pc = (a: number, b: number, d = 1) => (100 * a / b).toFixed(d) + '%', n = (x: number) => x.toLocaleString('en');
 const { old, all, locked, dev, books, handwritten: hand, flags, sides } = r;
 
+const worst = Math.min(...r.pages.filter((p) => !p.dev).map((p) => p.r / p.w));
+
 export function Accuracy() {
   useTitle('Accuracy');
   const row = (name: string, s: typeof all, hi = false) => <tr class={hi ? 'hi' : ''}><th scope="row">{name}</th><td class="n">{pc(s.wordsRight, s.words)}</td><td class="n">{(100 * s.f1).toFixed(1)}%</td></tr>;
-  return <div class="about"><div class="lead"><Gallery /><div class="claim"><h1>{pc(locked.wordsRight, locked.words, 0)} of words right, on photos it was never tuned on.</h1><p>The version from May got none. Here are six of the {r.photos} test photos, good ones and bad ones. Black cells are right, yellow ones are wrong.</p><p class="fine">Photos: Angelina Braille Images Dataset, CC BY 4.0. Most are Russian braille.</p></div></div>
+  return <div class="about"><div class="lead"><Gallery /><div class="claim"><h1>{pc(locked.wordsRight, locked.words, 0)} of words right, on photos it was never tuned on.</h1><p>The version from May got none. Here are six of the {r.photos} test photos, good ones and bad ones. Black cells are right, yellow ones are wrong.</p><ul class="scores">{([['Phone photos kept out of tuning', locked.wordsRight / locked.words], ['The worst of those photos', worst], ['Handwritten, from the training source', hand.wordsRight / hand.words], ['Clean book pages, same source', books.wordsRight / books.words], ['The May version, any photo', old.wordsRight / old.words]] as [string, number][]).map(([k, v]) => <li style={{ '--v': `${100 * v}%` }}><span>{k}</span><b>{pc(v, 1)}</b></li>)}</ul><p class="fine">Photos: Angelina Braille Images Dataset, CC BY 4.0. Most are Russian braille.</p></div></div>
     <div class="fieldwrap"><h2>All {n(all.words)} words, one dot each</h2><WordField old={old.wordsRight} now={all.wordsRight} total={all.words} /></div>
 
     <article><h2>The same {r.photos} photos, before and after</h2><div>
