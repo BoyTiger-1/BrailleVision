@@ -1,6 +1,6 @@
 import type { Cell, Gray, Line, PlacedCell, Side, View } from './types';
 import { crop, orient, unorient } from './image';
-import { cellWidth, detectAt, findScale, median, TARGET_W, type RunNet } from './detect';
+import { cellWidth, confidence, detectAt, findScale, median, TARGET_W, type RunNet } from './detect';
 import { layout } from './layout';
 import { bits } from './layout';
 import { englishShare, type Code, type Louis, type Words } from './language';
@@ -83,7 +83,7 @@ async function look(t: Tools, g: Gray, l: Look, scale: number) {
 }
 function englishness(t: Tools, cells: Cell[]) {
   const sure = cells.filter((c) => c.score > 0.4), read = translate(layout(sure), t.louis, 2).flatMap((p) => p.words);
-  return { n: sure.length, english: englishShare(read, t.words), sum: cells.reduce((a, c) => a + c.score * c.p.reduce((x, q) => x * Math.max(q, 1 - q), 1), 0) };
+  return { n: sure.length, english: englishShare(read, t.words), sum: cells.reduce((a, c) => a + confidence(c), 0), mean: cells.reduce((a, c) => a + confidence(c), 0) / Math.max(1, cells.length) };
 }
 const looks = (side: Side, turns: View['turns'][]): Look[] => turns.flatMap((r) => [false, true].map((neg) => ({ view: { turns: r, mirror: side === 'back', lowLight: neg }, neg })));
 
@@ -110,13 +110,16 @@ export async function readPage(photo: Gray, t: Tools, opt: ReadOptions = {}): Pr
     // Not obviously English: the light may come from below, or the page may be upside down or sideways.
     const base = await detectAt(t.run, photo, scale), patch = sample(photo, base, scale);
     const order: Look[][] = opt.turns !== undefined ? [looks(side, [opt.turns])] : [looks(side, [0]), looks(side, [2]), looks(side, [1, 3])];
-    let top = -1, fallback = -1, unread: Look = first; const seen: number[] = [];
+    let top = -1, plain: ReturnType<typeof englishness> | null = null, unread: Look = first; const seen: number[] = [];
     for (const group of order) {
       for (const l of group) {
         const e = englishness(t, await look(t, patch, l, scale)); seen.push(e.n);
         const s = e.english * Math.sqrt(Math.min(e.n, 60));
         if (s > top) { top = s; best = l; judged = e; }
-        if (l.view.turns === (opt.turns ?? 0) && e.sum > fallback * 1.15) { fallback = e.sum; unread = l; }
+        if (l.view.turns !== (opt.turns ?? 0)) continue;
+        // Text that is not English cannot vouch for a view. Dents from the back can look like a full page of their own,
+        // so take the low-light reading only when the ordinary one is shaky and this one is clearly better.
+        if (!l.neg) { plain = e; unread = l; } else if (plain && plain.mean < 0.9 && e.mean > plain.mean && e.sum > plain.sum * 1.1) unread = l;
       }
       say('Checking which way up it is', 0.35 + 0.1 * seen.length / 2);
       if (judged.english > 0.6 && judged.n >= 12) break;

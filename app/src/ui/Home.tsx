@@ -94,8 +94,8 @@ export function Home() {
 
     <section class="proof" aria-labelledby="proof-h">
       <h2 id="proof-h">Every dot below is a word from a real photo.</h2>
-      <WordField old={results.old.words} now={results.new.words} total={results.words} />
-      <p class="proofnote">{results.photos} phone photos sent in by strangers to a public braille service, {results.words.toLocaleString('en')} words. The version of this app from May read {results.old.words === 0 ? 'none' : results.old.words} of them correctly. This one reads {results.new.words.toLocaleString('en')}. <A to="/accuracy">How that was measured, and where it still fails</A></p>
+      <WordField old={results.old.wordsRight} now={results.all.wordsRight} total={results.all.words} />
+      <p class="proofnote">{results.photos} phone photos sent in by strangers to a public braille service, {results.all.words.toLocaleString('en')} words. The version of this app from May read {results.old.wordsRight === 0 ? 'none' : results.old.wordsRight} of them correctly. This one reads {results.all.wordsRight.toLocaleString('en')}. <A to="/accuracy">How that was measured, and where it still fails</A></p>
     </section>
 
     <section class="ways" aria-label="What you can do">
