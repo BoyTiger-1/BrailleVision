@@ -5,11 +5,12 @@ export const go = (path: string) => { location.hash = '#' + path; };
 export function A({ to, children, ...p }: { to: string; children: ComponentChildren; class?: string; 'aria-label'?: string; 'aria-current'?: 'page' }) { return <a href={'#' + to} {...p}>{children}</a>; }
 
 /** One message area for the whole app, read out by screen readers and shown briefly on screen. */
-let post: (m: string) => void = () => {};
-export const say = (m: string) => post(m);
+let post: (m: string, seen: boolean) => void = () => {};
+/** Pass seen = false when the screen already shows the same thing. */
+export const say = (m: string, seen = true) => post(m, seen);
 export function Announcer() {
   const [m, set] = useState(''); const [show, setShow] = useState(false);
-  useEffect(() => { let t = 0; post = (x) => { set(''); requestAnimationFrame(() => set(x)); setShow(true); clearTimeout(t); t = window.setTimeout(() => setShow(false), 4000); }; }, []);
+  useEffect(() => { let t = 0; post = (x, seen) => { set(''); requestAnimationFrame(() => set(x)); setShow(seen); clearTimeout(t); t = window.setTimeout(() => setShow(false), 4000); }; }, []);
   return <div class={`toast${show && m ? ' on' : ''}`}><p role="status" aria-live="polite">{m}</p></div>;
 }
 

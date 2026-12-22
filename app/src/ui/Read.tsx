@@ -21,7 +21,7 @@ export function Read({ into, sample }: { into: string; sample: string }) {
     setError(''); setCamera(false); let src = '';
     try {
       const c = await openPhoto(blob), saved = await toBlob(c); src = URL.createObjectURL(saved);
-      setBusy({ stage: 'Opening the photo', done: 0, src }); window.scrollTo(0, 0); say('Reading the photo');
+      setBusy({ stage: 'Opening the photo', done: 0, src }); say('Reading the photo', false);
       const r = await engine.read(pixels(c), {}, (stage, done) => setBusy({ stage, done, src }));
       const code = getSettings().code, cells = r.lines.reduce((a, l) => a + l.cells.length, 0);
       if (!cells) { setError(r.hints[0]?.text ?? 'No braille found in this photo.'); setBusy(null); return; }
@@ -39,7 +39,8 @@ export function Read({ into, sample }: { into: string; sample: string }) {
     addEventListener('paste', paste); return () => removeEventListener('paste', paste);
   }, [into]);
 
-  if (busy) return <div class="busy"><img src={busy.src} alt="" /><div class="scan" style={{ '--d': busy.done }} /><div class="busytext"><h1>{busy.stage}</h1><progress value={busy.done} max={1} aria-label="Progress" /></div></div>;
+  const working = !!busy; useEffect(() => { if (working) window.scrollTo(0, 0); }, [working]);
+  if (busy) return <div class="busy"><img src={busy.src} alt="" /><div class="scan" style={{ '--d': String(busy.done || 0.001) }} /><div class="busytext"><h1>{busy.stage}</h1><progress value={busy.done} max={1} aria-label="Progress" /></div></div>;
   if (camera) return <Camera onPhoto={(b) => read(b)} onClose={() => setCamera(false)} />;
   return <div class="take">
     <div class="pagehead"><h1>{into ? 'Add a page' : 'Read a page'}</h1></div>

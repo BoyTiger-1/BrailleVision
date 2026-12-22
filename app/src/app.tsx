@@ -10,7 +10,7 @@ const Write = lazy(() => import('./ui/Write').then((m) => ({ default: m.Write })
 const Accuracy = lazy(() => import('./ui/Accuracy').then((m) => ({ default: m.Accuracy })));
 const Settings = lazy(() => import('./ui/Settings').then((m) => ({ default: m.SettingsPage })));
 
-const NAV = [['/read', 'Read a page'], ['/write', 'Write back'], ['/library', 'Library'], ['/accuracy', 'Accuracy'], ['/settings', 'Settings']] as const;
+const NAV = [['/read', 'Read', ' a page'], ['/write', 'Write', ' back'], ['/library', 'Library', ''], ['/accuracy', 'Accuracy', ''], ['/settings', 'Settings', '']] as const;
 const route = () => location.hash.replace(/^#/, '') || '/';
 
 export function App() {
@@ -24,7 +24,7 @@ export function App() {
     <a class="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to content</a>
     <header class={`top${section === '' ? ' over' : ''}`}>
       <A to="/" class="brand" aria-label="BrailleVision, home">BrailleVision</A>
-      <nav aria-label="Main">{NAV.map(([to, label]) => <A to={to} aria-current={path.startsWith(to) || (to === '/library' && section === 'page') ? 'page' : undefined}>{label}</A>)}</nav>
+      <nav aria-label="Main">{NAV.map(([to, label, rest]) => <A to={to} aria-current={path.startsWith(to) || (to === '/library' && section === 'page') ? 'page' : undefined}>{label}{rest && <span class="rest">{rest}</span>}</A>)}</nav>
     </header>
     <main id="main" ref={main} tabIndex={-1}>
       <Suspense fallback={<p class="wait">Loading</p>}>
