@@ -17,7 +17,7 @@ const require = createRequire(import.meta.url);
 
 export async function loadNet(file = path.join(ROOT, 'app/public/model/cellnet.onnx')): Promise<RunNet> {
   const s = await ort.InferenceSession.create(file, { intraOpNumThreads: 2, interOpNumThreads: 1 });
-  return async (page, h, w) => (await s.run({ page: new ort.Tensor('float32', page, [1, 1, h, w]) })).cells.data as Float32Array;
+  return async (page, h, w) => { if (process.env.NEG) page = page.map((v) => -v); return (await s.run({ page: new ort.Tensor('float32', page, [1, 1, h, w]) })).cells.data as Float32Array; };
 }
 export async function loadGray(file: string): Promise<Gray> {
   const { data, info } = await sharp(file).rotate().ensureAlpha().raw().toBuffer({ resolveWithObject: true });
