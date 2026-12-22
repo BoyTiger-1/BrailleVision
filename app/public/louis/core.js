@@ -3,8 +3,9 @@
    Works as a classic worker script and in Node (see benchmark/). */
 (function (root) {
   const TABLES = ['en-ueb-g2.ctb', 'en-ueb-g1.ctb', 'en-ueb-chardefs.uti', 'en-ueb-math.ctb', 'braille-patterns.cti',
-    'latinLetterDef6Dots.uti', 'latinUppercaseComp6.uti', 'spaces.uti', 'text_nabcc.dis', 'unicode.dis'];
-  const LIST = { 1: 'unicode.dis,en-ueb-g1.ctb', 2: 'unicode.dis,en-ueb-g2.ctb' };
+    'latinLetterDef6Dots.uti', 'latinUppercaseComp6.uti', 'spaces.uti', 'text_nabcc.dis', 'unicode.dis',
+    'en-us-g2.ctb', 'en-us-g1.ctb', 'en-chardefs.cti', 'en-us-compbrl.uti', 'en-us-emphasis.uti', 'litdigits6Dots.uti', 'loweredDigits6Dots.uti'];
+  const LIST = { 1: 'unicode.dis,en-ueb-g1.ctb', 2: 'unicode.dis,en-ueb-g2.ctb', us: 'unicode.dis,en-us-g2.ctb' };
 
   function create(build, files) {
     const M = build;
