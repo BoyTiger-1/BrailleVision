@@ -17,6 +17,11 @@ export function median(a: number[]): number {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
+/** Chance the whole cell is right: every dot decision has to be right, and the cell has to exist. */
+export const confidence = (c: Cell) => c.p.reduce((a, q) => a * Math.max(q, 1 - q), 1) * Math.min(1, c.score * 1.25);
+/** Beside real text the network also half-suggests cells in the empty grid places, with every dot near 50:50. Drop those. */
+const EMPTY = 0.06;
+
 /** Find cells at one zoom level. Coordinates come back in the pixels of `g`. */
 export async function detectAt(run: RunNet, g: Gray, scale: number, thr = 0.3): Promise<Cell[]> {
   const s = resize(g, g.w * scale, g.h * scale), sx = s.w / g.w, sy = s.h / g.h;
@@ -38,11 +43,12 @@ function decode(o: Float32Array, h: number, w: number, sx: number, sy: number, t
     }
     if (!peak) continue;
     const q = (k: number) => o[k * n + i];
-    found.push({
+    const cell: Cell = {
       x: (x + 0.5 + q(7)) * 4 / sx, y: (y + 0.5 + q(8)) * 4 / sy,
       u: [q(9) * 4 / sx, q(10) * 4 / sy], v: [q(11) * 4 / sx, q(12) * 4 / sy],
       p: [1, 2, 3, 4, 5, 6].map((k) => sig(q(k))), score: sig(a),
-    });
+    };
+    if (confidence(cell) > EMPTY) found.push(cell);
   }
   return suppress(found);
 }

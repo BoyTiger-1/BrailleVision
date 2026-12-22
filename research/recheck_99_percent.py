@@ -21,7 +21,7 @@ def expand(items, k):
     for lab, im in items:
         X.append(T.preprocess_cell(im, 50)); y.append(lab)
         for _ in range(k): X.append(T.preprocess_cell(T.augment(im, rng), 50)); y.append(lab)
-    return np.stack(X), np.array(y)
+    return np.stack(X), np.array([ord(l) - 65 for l in y])
 def fit(X, y):
     m = make_pipeline(StandardScaler(), MLPClassifier((1024, 512, 256), alpha=1e-4, batch_size=128, learning_rate="adaptive", max_iter=100,
                       early_stopping=True, validation_fraction=.1, n_iter_no_change=12, random_state=42))

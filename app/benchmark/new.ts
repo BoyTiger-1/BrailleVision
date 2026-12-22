@@ -2,8 +2,8 @@
 //   npx tsx benchmark/new.ts [uploaded test | books val | handwritten val]
 import fs from 'node:fs';
 import path from 'node:path';
-import { detectAt, findScale } from '../src/engine/detect';
-import { bits, confidence, layout } from '../src/engine/layout';
+import { confidence, detectAt, findScale } from '../src/engine/detect';
+import { bits, layout } from '../src/engine/layout';
 import { add, DATA, f1, list, loadGray, loadNet, loadPage, pct, score, zero } from './lib';
 
 const [folder = 'uploaded', split = 'test'] = process.argv.slice(2);

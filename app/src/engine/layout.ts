@@ -1,11 +1,8 @@
 import type { Cell, Line, PlacedCell } from './types';
-import { median } from './detect';
+import { confidence, median } from './detect';
 
 const len = (v: [number, number]) => Math.hypot(v[0], v[1]);
 export const bits = (p: number[]) => p.reduce((a, q, i) => a | (q > 0.5 ? 1 << i : 0), 0);
-
-/** Chance the whole cell is right: every dot decision has to be right, and the cell has to exist. */
-export const confidence = (c: Cell) => c.p.reduce((a, q) => a * Math.max(q, 1 - q), 1) * Math.min(1, c.score * 1.25);
 
 /** Where c sits relative to a, in units of dot pitch, along and across the reading direction. */
 function rel(a: Cell, c: Cell, ux: number, uy: number, pitch: number) {
