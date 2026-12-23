@@ -86,7 +86,7 @@ typescript, preact, vite, onnx-runtime-web, pytorch, liblouis, webgl, webassembl
 
 ## Links
 
-- Try it: [GitHub Pages link once published, probably https://boytiger-1.github.io/BrailleVision/]
+- Try it: https://boytiger-1.github.io/BrailleVision/
 - Code: https://github.com/BoyTiger-1/BrailleVision
 - Starting point: https://github.com/BoyTiger-1/BrailleVision/commit/03102f5
 - Patch notes: https://github.com/BoyTiger-1/BrailleVision/blob/main/PATCH_NOTES.md

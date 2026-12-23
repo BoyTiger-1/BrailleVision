@@ -22,8 +22,8 @@ npm run preview    # serves it on http://localhost:5110
 ## GitHub Pages
 
 1. Push `main`.
-2. In the repository settings, open Pages and set the source to "GitHub Actions".
-3. `.github/workflows/pages.yml` runs the tests, builds and publishes.
+2. Build the app (`cd app && npm run build`) and push the contents of `app/dist` to the `gh-pages` branch.
+3. In the repository settings, open Pages and set the source to the `gh-pages` branch.
 
 ## Tests
 
