@@ -25,6 +25,7 @@ export function Home() {
     let placed: Placed[] = [], heroRows = 3;
 
     const fit = () => {
+      if (!band.current) return; // the page has been left; clean-up follows
       const r = cv.getBoundingClientRect(); W = r.width; H = r.height; sheet.resize(W, H);
       const narrow = W < 760, tall = H * 0.0445;
       // On a wide, low window the dots are sized by its height, so the sheet gets more cells to still run off the right edge.
@@ -42,6 +43,7 @@ export function Home() {
     const progress = () => clamp(-st.getBoundingClientRect().top / Math.max(1, st.offsetHeight - H));
 
     const frame = (now: number) => {
+      if (!band.current) return;
       raf = 0; const t = (now - t0) / 1000, p = progress(), out = span(p, 0.06, 0.26), flip = span(p, 0.7, 0.86);
       const pose: Pose = {
         scale: mix(hero.scale, far.scale, out), x: mix(hero.x, far.x, out), y: mix(hero.y, far.y, out),
