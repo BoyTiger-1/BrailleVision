@@ -90,7 +90,7 @@ typescript, preact, vite, onnx-runtime-web, pytorch, liblouis, webgl, webassembl
 - Code: https://github.com/BoyTiger-1/BrailleVision
 - Starting point: https://github.com/BoyTiger-1/BrailleVision/commit/03102f5
 - Patch notes: https://github.com/BoyTiger-1/BrailleVision/blob/main/PATCH_NOTES.md
-- Lineage report: [link from `npx uselineage --since 2026-12-21T19:00+07:00`]
+- Lineage report: [**PLACEHOLDER, NOT RUN YET.** Ronit decides whether to run `npx uselineage --since 2026-12-21T19:00+07:00`. It reads local AI session logs and uploads a summary. The rules ask for this link.]
 - Video: [link]
 
 ## AI disclosure
