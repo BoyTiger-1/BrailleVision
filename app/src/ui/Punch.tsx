@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { engine } from '../engine/client';
 import { speakDots } from '../engine/edit';
 import { asLines, type Word } from '../engine/reader';
@@ -13,10 +13,11 @@ export function Punch() {
   useEffect(() => { if (card) engine.translate(asLines(card.rows.join('\n')), card.code).then((p) => setWords(p.flatMap((q) => q.words))).catch(() => {}); }, [card?.rows]);
   const at = card?.at ?? 0, s = steps[at], word = s?.d ? words.find((w) => w.cells.some(([l, c]) => l === s.row && c === s.ci)) : undefined, before = steps[at - 1], newLine = !!s && !!before && before.row !== s.row;
   // From the newest state, so quick taps are all counted.
-  const move = (n: number) => setCard((c) => { if (!c) return c; const to = { ...c, at: Math.max(0, Math.min(steps.length, c.at + n)) }; putCard(to); return to; });
+  const move = (n: number) => setCard((c) => { if (!c) return c; const to = { ...c, at: Math.max(0, Math.min(c.rows.reduce((a, r) => a + r.length, 0), c.at + n)) }; putCard(to); return to; });
   const words1 = (x: typeof s) => (!x ? 'Finished. Turn the paper over.' : (x.col === 0 && x.row ? 'New line. Start at the right. ' : '') + (x.d ? speakDots(x.d) : 'Space. Leave one cell empty.'));
   useEffect(() => { say(words1(s), false); if (talk && typeof speechSynthesis !== 'undefined') { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(words1(s))); } }, [at, talk]);
-  useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement).tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return; if (e.key === 'ArrowLeft' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); move(1); } else if (e.key === 'ArrowRight' || e.key === 'Backspace') { e.preventDefault(); move(-1); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
+  // Listening before the first paint, and only once, so no key press falls in a gap.
+  useLayoutEffect(() => { const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement).tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return; if (e.key === 'ArrowLeft' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); move(1); } else if (e.key === 'ArrowRight' || e.key === 'Backspace') { e.preventDefault(); move(-1); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
   useEffect(() => () => { if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); }, []);
   if (!card) return <div class="nothing"><Paper rows={['⠠⠝⠕⠹⠬', '⠞⠕ ⠏⠥⠝⠡'.replace(' ', '\u2800'), '⠽⠑⠞']} labels={[{ text: 'Nothing', row: 0, col: 0, len: 5 }, { text: 'to', row: 1, col: 0, len: 2 }, { text: 'punch', row: 1, col: 3, len: 4 }, { text: 'yet', row: 2, col: 0, len: 3 }]} say="An empty card" max={44} /><div class="say"><h1>Write something first</h1><p>Then come back and punch it, one hole at a time.</p><A to="/write" class="btn go">Write a card</A></div></div>;
   const row = card.rows[s?.row ?? card.rows.length - 1], done = !s, rowCells = [...row], punched = done ? rowCells.length : s.col;
