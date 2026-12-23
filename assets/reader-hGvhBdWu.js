@@ -1,0 +1,2 @@
+var e=.8;new Map([...`⠁⠃⠉⠙⠑⠋⠛⠓⠊⠚⠅⠇⠍⠝⠕⠏⠟⠗⠎⠞⠥⠧⠺⠭⠽⠵`].map((e,t)=>[e,String.fromCharCode(65+t)]));var t=e=>e.split(`
+`).map((e,t)=>{let n=[],r=0;return[...e].forEach((e,i)=>{let a=e.charCodeAt(0)-10240;a<=0||a>63?r++:(n.push({x:i*10,y:t*20,u:[4,0],v:[0,4],p:[0,1,2,3,4,5].map(e=>a>>e&1),score:1,dots:a,conf:1,gap:r}),r=0)}),{cells:n,breakBefore:t>0,column:0}});export{t as n,e as t};

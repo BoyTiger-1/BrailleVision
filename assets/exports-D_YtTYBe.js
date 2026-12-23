@@ -1,0 +1,3 @@
+var e=e=>[...e].map(e=>{let t=e.charCodeAt(0)-10240;return t>=0&&t<64?` A1B'K2L@CIF/MSP"E3H9O6R^DJG>NTQ,*5<-U8V.%[$+X!&;:4\\0Z7(_?W]#Y)=`[t]:e===`
+`?`\r
+`:e===`\f`?`\f`:` `}).join(``);function t(e,t,n=`text/plain`){let r=document.createElement(`a`);r.href=URL.createObjectURL(new Blob([t],{type:`${n};charset=utf-8`})),r.download=e,r.click(),setTimeout(()=>URL.revokeObjectURL(r.href),5e3)}var n=e=>(e.replace(/[^\p{L}\p{N}]+/gu,`-`).replace(/^-|-$/g,``).slice(0,50)||`braille`).toLowerCase();async function r(e,t){if(navigator.share)try{return await navigator.share({title:e,text:t}),`shared`}catch(e){if(e.name===`AbortError`)return`cancelled`}return await navigator.clipboard.writeText(t),`copied`}export{e as i,n,r,t};

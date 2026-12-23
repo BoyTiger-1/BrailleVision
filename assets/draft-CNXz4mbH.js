@@ -1,0 +1,1 @@
+var e=`bv-card`,t=()=>{try{let t=JSON.parse(localStorage.getItem(e)??`null`);return t&&Array.isArray(t.rows)&&t.rows.length?t:null}catch{return null}},n=t=>localStorage.setItem(e,JSON.stringify(t));export{n,t};

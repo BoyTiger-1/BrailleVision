@@ -1,0 +1,1 @@
+function e(e,t){let n=[],r=``;for(let i of e.split(`⠀`)){for(;[...i].length>t;)r&&=(n.push(r),``),n.push(i.slice(0,t)),i=i.slice(t);r?r.length+1+i.length<=t?r+=`⠀`+i:(n.push(r),r=i):r=i}return r&&n.push(r),n}export{e as t};
